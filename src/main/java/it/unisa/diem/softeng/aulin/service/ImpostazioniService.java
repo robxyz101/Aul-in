@@ -82,16 +82,16 @@ public class ImpostazioniService {
      *
      * Utilizzato per aggiornare e visualizare all'utente i elementi mancanti per uscire dallo stato di Configurazione (UC1, FI5.1).
      *
-     * @return Ritorna un set con i tipi di anagrafica mancanti, se sono presenti tutti, restituisce Set vuoto
+     * @return Ritorna un set con le stringe delle anagrafica mancanti, se sono presenti tutte, restituisce Set vuoto
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
-    public Set<TipoAnagrafica> getAnagraficeMancanti(){
+    public Set<String> getAnagraficeMancanti(){
         return null;
     }
 
     /**
-     * @brief Attiva o disattiva l'invio delle notifiche e-mail ai docenti con effetto immediato (FI10.8, UC15).
+     * @brief Attiva o disattiva l'invio delle notifiche mail ai docenti con effetto immediato (FI10.8, UC15).
      *
      * Se il salvataggio su file fallisce, l'impostazione resta comunque attiva in memoria
      * per la sessione corrente e viene rilanciata {@link ArchivioException} (UC15 4a).

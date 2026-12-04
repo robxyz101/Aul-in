@@ -4,7 +4,7 @@ package it.unisa.diem.softeng.aulin.model;
  * @brief Rappresenta le preferenze globali di configurazione dell'applicazione.
  *
  * Memorizza lo stato di attivazione delle notifiche mail ai docenti e la
- * modalità di visualizzazione grafica attiva (ED6.1, FI10.7, IU5.1).
+ * modalità di visualizzazione grafica attiva.
  *
  * @invariant modalitaVisualizzazione != null
  *
