@@ -21,7 +21,6 @@ import java.util.List;
  * @see RiferimentoPendenteException
  */
 public class DocenteService {
-
     private final ArchivioDati archivio;
 
     /**

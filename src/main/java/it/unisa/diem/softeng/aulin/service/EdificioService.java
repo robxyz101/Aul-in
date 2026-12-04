@@ -23,7 +23,6 @@ import java.util.List;
  * @see RiferimentoPendenteException
  */
 public class EdificioService {
-
     private final ArchivioDati archivio;
 
     /**
