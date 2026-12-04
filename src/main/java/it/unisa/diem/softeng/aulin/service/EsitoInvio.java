@@ -1,4 +1,4 @@
-package it.unisa.diem.softeng.aulin.model;
+package it.unisa.diem.softeng.aulin.service;
 
 /**
  * @brief Esito dell'operazione di invio di una notifica mail al docente.

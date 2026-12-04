@@ -26,20 +26,17 @@ import java.util.*;
 public class ArchivioFile implements ArchivioDati {
 
     private final Path percorsoFile;
+    private final Path percorsoImpostazioni;
     private List<Docente> docenti;
     private List<Aula> aule;
     private List<Edificio> edifici;
     private List<Prenotazione> prenotazioni;
-    private Impostazioni impostazioni;
+    private Impostazioni impostazioni = new Impostazioni();
 
-    /** @brief Indice in memoria delle prenotazioni raggruppate per data (non serializzato su file). */
-    private final NavigableMap<LocalDate, List<Prenotazione>> prenotazioniPerData;
-
-    /** @brief Indice in memoria delle prenotazioni ricorrenti raggruppate per identificativo di serie (non serializzato su file). */
-    private final Map<String, List<Prenotazione>> prenotazioniPerSerie;
-
-    /** @brief Indice in memoria delle prenotazioni indicizzate per identificativo univoco (non serializzato su file). */
-    private final Map<String, Prenotazione> prenotazioniPerId;
+    private final NavigableMap<LocalDate, List<Prenotazione>> prenotazioniPerData = new TreeMap<>();
+    private final Map<String, List<Prenotazione>> prenotazioniPerSerie = new HashMap<>();
+    private final Map<String, Prenotazione> prenotazioniPerId = new HashMap<>();
+    ;
 
     /**
      * @brief Inizializza un'istanza di ArchivioFile associata al percorso e agli indici specificati.
@@ -55,11 +52,9 @@ public class ArchivioFile implements ArchivioDati {
      *
      * @post L'istanza è associata a @c percorsoFile e agli indici interni forniti, pronta per il caricamento.
      */
-    public ArchivioFile(Path percorsoFile, NavigableMap<LocalDate, List<Prenotazione>> prenotazioniPerData, Map<String, List<Prenotazione>> prenotazioniPerSerie, Map<String, Prenotazione> prenotazioniPerId) {
+    public ArchivioFile(Path percorsoFile, Path percorsoImpostazioni) {
         this.percorsoFile = percorsoFile;
-        this.prenotazioniPerData = prenotazioniPerData;
-        this.prenotazioniPerSerie = prenotazioniPerSerie;
-        this.prenotazioniPerId = prenotazioniPerId;
+        this.percorsoImpostazioni = percorsoImpostazioni;
     }
 
 
@@ -289,6 +284,21 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void salva() throws ArchivioException {
+
+    }
+
+    /**
+     * @brief Serializza e persiste in modo atomico l'intero stato corrente su @c percorsoImpostazioni.
+     *
+     * Delega la scrittura sicura a @ref scriviAtomico(Path, String).
+     *
+     * @post Il file @c percorsoImpostazioni riflette integralmente lo stato corrente in memoria.
+     *       In caso di errore il file precedente resta integro e invariato.
+     *
+     * @throws ArchivioException Se si verifica un errore durante la serializzazione, la scrittura o la sostituzione del file.
+     */
+    @Override
+    public void salvaImpostazioni() throws ArchivioException {
 
     }
 

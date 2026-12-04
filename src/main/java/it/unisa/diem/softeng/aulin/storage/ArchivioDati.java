@@ -183,6 +183,16 @@ public interface ArchivioDati {
     void salva() throws ArchivioException;
 
     /**
+     * @brief Persiste in modo atomico lo stato delle impostazioni correnti.
+     *
+     * @post Le impostazioni salvate riflette integralmente lo stato corrente in memoria.
+     *       In caso di errore l'archivio persistente precedente resta integro e invariato.
+     *
+     * @throws ArchivioException Se si verifica un errore durante la scrittura o la sostituzione del file.
+     */
+    void salvaImpostazioni() throws ArchivioException;
+
+    /**
      * @brief Carica l'archivio dalla sorgente persistente all'avvio dell'applicazione.
      *
      * Se il file di archivio non esiste ancora, inizializza un archivio vuoto con impostazioni predefinite.

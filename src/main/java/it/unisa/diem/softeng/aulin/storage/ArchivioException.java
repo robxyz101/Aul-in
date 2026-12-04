@@ -12,19 +12,6 @@ package it.unisa.diem.softeng.aulin.storage;
 public class ArchivioException extends Exception {
 
     /**
-     * @brief Costruisce una nuova eccezione con un messaggio descrittivo.
-     *
-     * @param[in] messaggio Descrizione dell'errore destinata al chiamante.
-     *
-     * @pre messaggio != null && !messaggio.isBlank()
-     *
-     * @post getMessage() restituisce il messaggio specificato.
-     */
-    public ArchivioException(String messaggio) {
-        super(messaggio);
-    }
-
-    /**
      * @brief Costruisce una nuova eccezione con messaggio e causa originaria.
      *
      * @param[in] messaggio Descrizione dell'errore.
