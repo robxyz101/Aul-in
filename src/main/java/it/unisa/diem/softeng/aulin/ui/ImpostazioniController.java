@@ -57,18 +57,18 @@ public class ImpostazioniController {
     /**
      * @brief Applica immediatamente una nuova modalità di visualizzazione e ne salva la scelta (IU5.1–IU5.3).
      *
-     * Invoca @ref GestoreTema#applica(ModalitaVisualizzazione) e persiste l'impostazione tramite
-     * @ref ImpostazioniService; se il salvataggio fallisce la modalità resta attiva nella
-     * sessione corrente e l'operatore ne è avvisato (UC14 4a).
+     * Invoca @ref GestoreTema#applica(ModalitaVisualizzazione) e persiste l'impostazione
+     * sul file delle impostazioni tramite @ref ImpostazioniService; se il salvataggio fallisce
+     * la modalità resta attiva nella sessione corrente e l'operatore ne è avvisato (UC14 4a).
      *
      * @param[in] modalita Nuova modalità grafica selezionata dall'operatore.
-     * 
+     *
      * @pre modalita != null
-     * 
-     * @post Il tema è applicato alla scena principale e salvato su archivio salvo errori di I/O.
+     *
+     * @post Il tema è applicato alla scena principale e salvato su file delle impostazioni salvo errori di I/O.
      */
     public void cambiaModalita(ModalitaVisualizzazione modalita) {
-        
+
     }
 
     /**
@@ -89,23 +89,26 @@ public class ImpostazioniController {
      * @brief Avvia il caricamento di un archivio da un file selezionato dall'operatore (UC15, IU6.2).
      *
      * Apre un @c FileChooser nativo, chiede conferma con @ref Dialoghi#conferma(String) se
-     * l'archivio corrente non è vuoto, invoca @c impostazioniService.importaArchivio(...)
-     * e applica tramite @ref GestoreTema la modalità di visualizzazione contenuta nel file caricato.
+     * l'archivio corrente non è vuoto e invoca @c impostazioniService.importaArchivio(...).
+     * L'importazione riguarda soltanto i dati e non altera le impostazioni né il tema corrente.
      *
-     * @post Se confermata e valida, l'archivio è sostituito, il tema è riallineato e viene mostrato l'esito.
+     * @post Se confermata e valida, i dati dell'archivio sono sostituiti, le impostazioni restano invariate
+     *       e viene mostrato l'esito all'operatore.
      */
     @FXML
     public void caricaArchivio() {
-        
+
     }
 
     /**
-     * @brief Crea una copia di backup dell'archivio corrente nel percorso scelto dall'operatore (FI12.5).
+     * @brief Crea una copia di backup dell'archivio dati corrente nel percorso scelto dall'operatore (FI12.5).
      *
      * Apre un @c FileChooser nativo per il salvataggio ed esegue @c impostazioniService.esportaBackup(...),
-     * segnalando esito o eventuali errori tramite @ref Dialoghi e @ref GestoreErrori.
+     * esportando i soli dati dell'archivio (senza le impostazioni) e segnalando esito o errori
+     * tramite @ref Dialoghi e @ref GestoreErrori.
      *
-     * @post Il file di backup viene generato senza alterare l'archivio attivo, oppure è segnalato l'errore.
+     * @post Il file di backup viene generato senza alterare l'archivio attivo né le impostazioni,
+     *       oppure è segnalato l'errore.
      */
     @FXML
     public void creaBackup() {
