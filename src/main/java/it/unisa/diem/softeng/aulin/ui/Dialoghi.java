@@ -47,7 +47,7 @@ public class Dialoghi {
      * @post Il dialogo è stato mostrato con il tema corrente applicato.
      */
     public boolean conferma(String messaggio) {
-        
+        return false;
     }
 
     /**
