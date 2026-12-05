@@ -64,3 +64,5 @@ docs/doxygen/
 Thumbs.db
 desktop.ini
 *~
+/latex/
+/html/
