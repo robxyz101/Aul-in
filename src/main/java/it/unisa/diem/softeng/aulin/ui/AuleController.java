@@ -9,7 +9,7 @@ import javafx.fxml.FXML;
 /**
  * @brief Controller della sezione Aule e della relativa maschera di inserimento/modifica.
  *
- * Gestisce la visualizzazione tabellare, la ricerca per nome, codice o capienza minima ,
+ * Gestisce la visualizzazione tabellare, la ricerca per nome, codice o capienza minima,
  * e le operazioni CRUD sulle aule, verificando la presenza di almeno un edificio
  * registrato prima dell'inserimento.
  *
@@ -59,7 +59,7 @@ public class AuleController {
     /**
      * @brief Inizializza la vista della sezione Aule alla prima invocazione da parte di @c FXMLLoader.
      *
-     * Configura le colonne della tabella sulle entità @ref Aula e carica l'elenco corrente.
+     * Configura le colonne della tabella sulle entità Aula e carica l'elenco corrente.
      *
      * @post Alla prima chiamata la tabella delle aule è configurata e popolata.
      */
@@ -71,7 +71,7 @@ public class AuleController {
     /**
      * @brief Filtra l'elenco delle aule secondo i criteri di ricerca inseriti.
      *
-     * Interroga @ref RicercaService per testo (nome o codice) e capienza minima;
+     * Interroga RicercaService per testo (nome o codice) e capienza minima;
      * segnala eventuali valori non validi o l'assenza di risultati.
      *
      * @post La tabella visualizza le sole aule corrispondenti ai criteri indicati.
@@ -84,8 +84,8 @@ public class AuleController {
     /**
      * @brief Avvia l'inserimento di una nuova aula.
      *
-     * Verifica tramite @ref EdificioService che esista almeno un edificio registrato;
-     * in caso affermativo apre la maschera vuota con @ref apriMaschera().
+     * Verifica tramite EdificioService che esista almeno un edificio registrato;
+     * in caso affermativo apre la maschera vuota con apriMaschera().
      *
      * @post La maschera di inserimento è aperta, oppure viene mostrato l'avviso di edifici mancanti.
      */
@@ -97,7 +97,7 @@ public class AuleController {
     /**
      * @brief Avvia la modifica dell'aula correntemente selezionata in tabella.
      *
-     * Delega a @ref apriMaschera(Aula) l'apertura della maschera precompilata.
+     * Delega ad apriMaschera(Aula) l'apertura della maschera precompilata.
      *
      * @post La maschera di modifica viene aperta per l'aula selezionata, se presente.
      */
@@ -109,8 +109,8 @@ public class AuleController {
     /**
      * @brief Elimina l'aula selezionata previa conferma esplicita dell'operatore.
      *
-     * Invoca @c aulaService.eliminaAula(...) tramite @ref EsecutoreInBackground; in caso di prenotazioni
-     * collegate mostra l'elenco dei riferimenti pendenti tramite @ref GestoreErrori.
+     * Invoca @c aulaService.eliminaAula(...) tramite EsecutoreInBackground; in caso di prenotazioni
+     * collegate mostra l'elenco dei riferimenti pendenti tramite GestoreErrori.
      *
      * @post Se confermata e priva di prenotazioni collegate, l'aula è rimossa e la tabella aggiornata.
      */
@@ -122,8 +122,8 @@ public class AuleController {
     /**
      * @brief Apre la maschera modale vuota per inserire una nuova aula.
      *
-     * Popola il selettore degli edifici da @ref EdificioService e collega il salvataggio
-     * a @c aulaService.aggiungiAula(...) tramite @ref EsecutoreInBackground.
+     * Popola il selettore degli edifici da EdificioService e collega il salvataggio
+     * a @c aulaService.aggiungiAula(...) tramite EsecutoreInBackground.
      *
      * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in errore resta aperta.
      */

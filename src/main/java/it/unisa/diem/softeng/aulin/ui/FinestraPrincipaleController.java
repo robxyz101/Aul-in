@@ -22,7 +22,7 @@ public class FinestraPrincipaleController {
     /**
      * @brief Costruisce il controller della finestra principale.
      *
-     * @param[in] fabbricaController Callback di creazione dei controller configurata da @ref AulinApp.
+     * @param[in] fabbricaController Callback di creazione dei controller configurata da AulinApp.
      * 
      * @pre fabbricaController != null
      * 
@@ -123,7 +123,7 @@ public class FinestraPrincipaleController {
     /**
      * @brief Carica la vista FXML del banner di configurazione iniziale nella parte superiore della finestra.
      *
-     * Memorizza il relativo @ref ConfigurazioneInizialeController e registra il callback
+     * Memorizza il relativo ConfigurazioneInizialeController e registra il callback
      * per l'apertura della sezione Impostazioni.
      *
      * @param[in] fxml Percorso della risorsa FXML del banner.

@@ -8,7 +8,7 @@ import javafx.fxml.FXML;
  * @brief Controller della sezione opzionale Dashboard di controllo.
  *
  * Presenta lo stato di occupazione delle aule ("Libera" / "Occupata") nelle quattro
- * viste @ref Periodo (giornaliera, settimanale, mensile, annuale), consente di filtrare
+ * viste Periodo (giornaliera, settimanale, mensile, annuale), consente di filtrare
  * per aula o edificio e permette di consultare il dettaglio di una prenotazione in modale.
  *
  * @invariant ricercaService != null && dialoghi != null
@@ -39,7 +39,7 @@ public class DashboardController {
     /**
      * @brief Inizializza la dashboard alla prima invocazione da parte di @c FXMLLoader.
      *
-     * Popola i selettori di vista (@ref Periodo), data, aula ed edificio e visualizza
+     * Popola i selettori di vista (Periodo), data, aula ed edificio e visualizza
      * la vista giornaliera del giorno corrente.
      *
      * @post La vista giornaliera della data odierna è renderizzata con gli stati delle aule.
@@ -79,7 +79,7 @@ public class DashboardController {
     /**
      * @brief Apre una finestra modale con il dettaglio completo della prenotazione selezionata.
      *
-     * Carica la vista di dettaglio e la visualizza tramite @ref Dialoghi#apriMaschera(javafx.scene.Parent, String)
+     * Carica la vista di dettaglio e la visualizza tramite Dialoghi#apriMaschera(javafx.scene.Parent, String)
      * con il tema corrente applicato.
      *
      * @param[in] p Prenotazione di cui mostrare i dettagli.

@@ -44,7 +44,7 @@ public class DocentiController {
     /**
      * @brief Inizializza la vista della sezione Docenti alla prima invocazione da parte di @c FXMLLoader.
      *
-     * Configura le colonne della tabella sulle entità @ref Docente e carica l'elenco ordinato.
+     * Configura le colonne della tabella sulle entità Docente e carica l'elenco ordinato.
      *
      * @post Alla prima chiamata la tabella dei docenti è configurata e popolata.
      */
@@ -69,7 +69,7 @@ public class DocentiController {
     /**
      * @brief Avvia l'inserimento di un nuovo docente aprendo la maschera vuota.
      *
-     * @post Viene invocato @ref apriMaschera() per l'inserimento di un nuovo docente.
+     * @post Viene invocato apriMaschera() per l'inserimento di un nuovo docente.
      */
     @FXML
     public void nuovoDocente() {
@@ -79,7 +79,7 @@ public class DocentiController {
     /**
      * @brief Avvia la modifica del docente selezionato in tabella.
      *
-     * Delega a @ref apriMaschera(Docente) l'apertura della maschera precompilata.
+     * Delega ad apriMaschera(Docente) l'apertura della maschera precompilata.
      *
      * @post La maschera di modifica viene aperta per il docente selezionato, se presente.
      */
@@ -91,8 +91,8 @@ public class DocentiController {
     /**
      * @brief Elimina il docente selezionato previa conferma esplicita dell'operatore.
      *
-     * Invoca @c docenteService.eliminaDocente(...) tramite @ref EsecutoreInBackground; in caso di prenotazioni
-     * collegate mostra l'errore formattato da @ref GestoreErrori.
+     * Invoca @c docenteService.eliminaDocente(...) tramite EsecutoreInBackground; in caso di prenotazioni
+     * collegate mostra l'errore formattato da GestoreErrori.
      *
      * @post Se confermata e priva di riferimenti pendenti, il docente è rimosso e la tabella aggiornata.
      */
@@ -104,7 +104,7 @@ public class DocentiController {
     /**
      * @brief Apre la maschera modale vuota per inserire un nuovo docente.
      *
-     * Collega il salvataggio a @c docenteService.aggiungiDocente(...) tramite @ref EsecutoreInBackground.
+     * Collega il salvataggio a @c docenteService.aggiungiDocente(...) tramite EsecutoreInBackground.
      *
      * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in errore resta aperta.
      */

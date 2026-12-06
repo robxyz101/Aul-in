@@ -44,7 +44,7 @@ public class ImpostazioniController {
     /**
      * @brief Inizializza i controlli della pagina Impostazioni con i valori correnti salvati.
      *
-     * Legge le impostazioni tramite @ref ImpostazioniService e sincronizza i selettori
+     * Legge le impostazioni tramite ImpostazioniService e sincronizza i selettori
      * della modalità visiva e dello stato delle notifiche.
      *
      * @post I controlli riflettono fedelmente la configurazione corrente dell'applicazione.
@@ -57,8 +57,8 @@ public class ImpostazioniController {
     /**
      * @brief Applica immediatamente una nuova modalità di visualizzazione e ne salva la scelta.
      *
-     * Invoca @ref GestoreTema#applica(ModalitaVisualizzazione) e persiste l'impostazione
-     * sul file delle impostazioni tramite @ref ImpostazioniService; se il salvataggio fallisce
+     * Invoca GestoreTema#applica(ModalitaVisualizzazione) e persiste l'impostazione
+     * sul file delle impostazioni tramite ImpostazioniService; se il salvataggio fallisce
      * la modalità resta attiva nella sessione corrente e l'operatore ne è avvisato.
      *
      * @param[in] modalita Nuova modalità grafica selezionata dall'operatore.
@@ -74,7 +74,7 @@ public class ImpostazioniController {
     /**
      * @brief Attiva o disattiva l'invio delle notifiche e-mail ai docenti.
      *
-     * Aggiorna e persiste la preferenza tramite @ref ImpostazioniService, mostrando l'esito
+     * Aggiorna e persiste la preferenza tramite ImpostazioniService, mostrando l'esito
      * o l'eventuale avviso di mancato salvataggio.
      *
      * @param[in] attive @c true per abilitare l'invio delle notifiche, @c false per disabilitarlo.
@@ -88,7 +88,7 @@ public class ImpostazioniController {
     /**
      * @brief Avvia il caricamento di un archivio da un file selezionato dall'operatore.
      *
-     * Apre un @c FileChooser nativo, chiede conferma con @ref Dialoghi#conferma(String) se
+     * Apre un @c FileChooser nativo, chiede conferma con Dialoghi#conferma(String) se
      * l'archivio corrente non è vuoto e invoca @c impostazioniService.importaArchivio(...).
      * L'importazione riguarda soltanto i dati e non altera le impostazioni né il tema corrente.
      *
@@ -105,7 +105,7 @@ public class ImpostazioniController {
      *
      * Apre un @c FileChooser nativo per il salvataggio ed esegue @c impostazioniService.esportaBackup(...),
      * esportando i soli dati dell'archivio (senza le impostazioni) e segnalando esito o errori
-     * tramite @ref Dialoghi e @ref GestoreErrori.
+     * tramite Dialoghi e GestoreErrori.
      *
      * @post Il file di backup viene generato senza alterare l'archivio attivo né le impostazioni,
      *       oppure è segnalato l'errore.
