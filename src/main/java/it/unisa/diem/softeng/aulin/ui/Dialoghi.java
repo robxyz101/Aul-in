@@ -11,7 +11,7 @@ import javafx.stage.Window;
  * Offre un punto unico per conferme di cancellazione, messaggi informativi e di errore,
  * scelte multiple sulle serie ricorrenti, proposta di reinvio notifiche
  * e apertura delle maschere modali, applicando sempre la modalità di visualizzazione
- * corrente tramite @ref GestoreTema.
+ * corrente tramite GestoreTema.
  *
  * @invariant gestoreTema != null && proprietario != null
  * @see GestoreTema
@@ -111,14 +111,14 @@ public class Dialoghi {
      * @post Il dialogo di scelta è stato mostrato con il tema corrente applicato.
      */
     public Optional<Integer> scegli(String messaggio, String... opzioni) {
-        return null;
+        return Optional.empty();
     }
 
     /**
      * @brief Crea e prepara una finestra modale (@c Stage) per ospitare una maschera FXML.
      *
      * Imposta la finestra principale come proprietaria, crea una nuova @c Scene con @c contenuto,
-     * vi applica la modalità di visualizzazione corrente tramite @ref GestoreTema#applicaA(javafx.scene.Scene)
+     * vi applica la modalità di visualizzazione corrente tramite GestoreTema#applicaA(javafx.scene.Scene)
      * e imposta il titolo specificato.
      *
      * @param[in] contenuto Nodo radice caricato dal file FXML della maschera o del dettaglio.

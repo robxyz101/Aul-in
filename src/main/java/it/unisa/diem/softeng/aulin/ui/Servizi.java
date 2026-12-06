@@ -10,7 +10,7 @@ import it.unisa.diem.softeng.aulin.service.RicercaService;
 /**
  * @brief Contenitore immutabile dei servizi applicativi creati all'avvio.
  *
- * Raggruppa i servizi istanziati da @c Main e li trasporta verso @ref AulinApp
+ * Raggruppa i servizi istanziati da @c Main e li trasporta verso AulinApp
  * affinché la controller factory JavaFX possa iniettarli nei singoli controller.
  *
  * @invariant aulaService != null && edificioService != null && docenteService != null
@@ -54,32 +54,32 @@ public class Servizi {
         this.impostazioniService = impostazioniService;
     }
 
-    /** @brief Restituisce il servizio di gestione delle aule. @return Istanza di @ref AulaService. */
+    /** @brief Restituisce il servizio di gestione delle aule. @return Istanza di AulaService. */
     public AulaService getAulaService() {
         return aulaService;
     }
 
-    /** @brief Restituisce il servizio di gestione degli edifici. @return Istanza di @ref EdificioService. */
+    /** @brief Restituisce il servizio di gestione degli edifici. @return Istanza di EdificioService. */
     public EdificioService getEdificioService() {
         return edificioService;
     }
 
-    /** @brief Restituisce il servizio di gestione dei docenti. @return Istanza di @ref DocenteService. */
+    /** @brief Restituisce il servizio di gestione dei docenti. @return Istanza di DocenteService. */
     public DocenteService getDocenteService() {
         return docenteService;
     }
 
-    /** @brief Restituisce il servizio di gestione delle prenotazioni. @return Istanza di @ref PrenotazioneService. */
+    /** @brief Restituisce il servizio di gestione delle prenotazioni. @return Istanza di PrenotazioneService. */
     public PrenotazioneService getPrenotazioneService() {
         return prenotazioneService;
     }
 
-    /** @brief Restituisce il servizio di ricerca e consultazione. @return Istanza di @ref RicercaService. */
+    /** @brief Restituisce il servizio di ricerca e consultazione. @return Istanza di RicercaService. */
     public RicercaService getRicercaService() {
         return ricercaService;
     }
 
-    /** @brief Restituisce il servizio di gestione delle impostazioni e dell'archivio. @return Istanza di @ref ImpostazioniService. */
+    /** @brief Restituisce il servizio di gestione delle impostazioni e dell'archivio. @return Istanza di ImpostazioniService. */
     public ImpostazioniService getImpostazioniService() {
         return impostazioniService;
     }

@@ -48,7 +48,7 @@ public class PrenotazioniController {
     /**
      * @brief Inizializza la vista della sezione alla prima invocazione da parte di @c FXMLLoader.
      *
-     * Configura le colonne della tabella sulle entità @ref Prenotazione, popola i filtri,
+     * Configura le colonne della tabella sulle entità Prenotazione, popola i filtri,
      * carica l'elenco iniziale e disabilita il comando di nuova prenotazione se mancano
      * aule o docenti. Le invocazioni successive dovute al caricamento della maschera
      * non reinizializzano la sezione.
@@ -64,7 +64,7 @@ public class PrenotazioniController {
      * @brief Applica i filtri selezionati (aula, docente, intervallo di date) all'elenco prenotazioni.
      *
      * Invoca @c ricercaService.filtraPrenotazioni(...) e aggiorna la tabella; segnala eventuali
-     * intervalli di date non validi o l'assenza di risultati .
+     * intervalli di date non validi o l'assenza di risultati.
      *
      * @post La tabella riflette i soli elementi corrispondenti ai filtri, oppure mostra l'errore di validazione.
      */
@@ -87,7 +87,7 @@ public class PrenotazioniController {
      * @brief Avvia l'inserimento di una nuova prenotazione singola o ricorrente.
      *
      * Verifica la presenza di almeno un'aula e un docente e, se soddisfatta,
-     * delega l'apertura della maschera vuota a @ref apriMaschera().
+     * delega l'apertura della maschera vuota ad apriMaschera().
      *
      * @post La maschera di inserimento viene aperta, oppure viene mostrato l'avviso di anagrafiche mancanti.
      */
@@ -99,7 +99,7 @@ public class PrenotazioniController {
     /**
      * @brief Avvia la modifica della prenotazione correntemente selezionata in tabella.
      *
-     * Se una riga è selezionata delega a @ref apriMaschera(Prenotazione) l'apertura
+     * Se una riga è selezionata delega ad apriMaschera(Prenotazione) l'apertura
      * della maschera precompilata con i dati della prenotazione.
      *
      * @post La maschera di modifica viene aperta per la prenotazione selezionata, se presente.
@@ -113,9 +113,9 @@ public class PrenotazioniController {
      * @brief Avvia la cancellazione della prenotazione selezionata in tabella.
      *
      * Per una prenotazione ricorrente richiede la scelta della variante tramite
-     * @ref Dialoghi#scegli(String, String...) (singola occorrenza, future o intera serie),
-     * chiede conferma esplicita tramite @ref Dialoghi#conferma(String), esegue
-     * l'operazione in background con @ref EsecutoreInBackground e gestisce l'esito tramite @ref mostraEsito(EsitoInvio).
+     * Dialoghi#scegli(String, String...) (singola occorrenza, future o intera serie),
+     * chiede conferma esplicita tramite Dialoghi#conferma(String), esegue
+     * l'operazione in background con EsecutoreInBackground e gestisce l'esito tramite mostraEsito(EsitoInvio).
      *
      * @post Se confermata e riuscita, la tabella è aggiornata e l'esito viene comunicato all'operatore.
      */
@@ -128,10 +128,10 @@ public class PrenotazioniController {
      * @brief Apre la maschera modale vuota per inserire una nuova prenotazione singola o ricorrente.
      *
      * Carica la vista della maschera registrando @c this come controller, la apre tramite
-     * @ref Dialoghi#apriMaschera(javafx.scene.Parent, String) e collega il salvataggio
-     * alle operazioni di creazione di @ref PrenotazioneService eseguite tramite @ref EsecutoreInBackground.
+     * Dialoghi#apriMaschera(javafx.scene.Parent, String) e collega il salvataggio
+     * alle operazioni di creazione di PrenotazioneService eseguite tramite EsecutoreInBackground.
      *
-     * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in caso di errore resta aperta .
+     * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in caso di errore resta aperta.
      */
     private void apriMaschera() {
         
@@ -140,9 +140,9 @@ public class PrenotazioniController {
     /**
      * @brief Apre la maschera modale precompilata per modificare una prenotazione esistente.
      *
-     * Disabilita i controlli di attivazione ricorrenza, chiede tramite @ref Dialoghi#scegli
+     * Disabilita i controlli di attivazione ricorrenza, chiede tramite Dialoghi#scegli
      * la portata della modifica se @c p appartiene a una serie, ed esegue l'aggiornamento
-     * tramite @ref EsecutoreInBackground mantenendo aperta la maschera in caso di errore.
+     * tramite EsecutoreInBackground mantenendo aperta la maschera in caso di errore.
      *
      * @param[in] p Prenotazione selezionata da modificare.
      *
@@ -169,7 +169,7 @@ public class PrenotazioniController {
     /**
      * @brief Mostra le aule disponibili per data, fascia oraria e criteri inseriti nella maschera.
      *
-     * Interroga @ref RicercaService per ottenere le aule libere e l'eventuale proposta
+     * Interroga RicercaService per ottenere le aule libere e l'eventuale proposta
      * dell'aula ottimale senza abbandonare l'inserimento corrente.
      *
      * @post Il pannello delle aule libere nella maschera è aggiornato con i risultati o con un avviso se vuoto.
@@ -193,8 +193,8 @@ public class PrenotazioniController {
      * @brief Comunica all'operatore l'esito dell'operazione e dell'eventuale notifica mail.
      *
      * Se @c esito vale @c EsitoInvio.FALLITO, segnala che l'operazione sulla prenotazione
-     * è comunque riuscita, propone il reinvio con @ref Dialoghi#proponiReinvio(String) e,
-     * in caso di conferma, invoca @c prenotazioneService.reinviaNotifica() tramite @ref EsecutoreInBackground.
+     * è comunque riuscita, propone il reinvio con Dialoghi#proponiReinvio(String) e,
+     * in caso di conferma, invoca @c prenotazioneService.reinviaNotifica() tramite EsecutoreInBackground.
      *
      * @param[in] esito Esito restituito dal servizio al termine dell'operazione sulla prenotazione.
      * 

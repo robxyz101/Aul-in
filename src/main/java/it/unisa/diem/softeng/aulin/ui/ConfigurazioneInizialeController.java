@@ -6,7 +6,7 @@ import javafx.fxml.FXML;
 /**
  * @brief Controller del banner superiore di configurazione iniziale.
  *
- * Verifica tramite @ref ImpostazioniService quali anagrafiche minime (edifici, aule, docenti)
+ * Verifica tramite ImpostazioniService quali anagrafiche minime (edifici, aule, docenti)
  * manchino ancora per operare, visualizza il banner elencando i soli elementi mancanti
  * e offre un collegamento diretto alla sezione Impostazioni per importare un archivio.
  *
@@ -26,7 +26,7 @@ public class ConfigurazioneInizialeController {
      *
      * @pre impostazioniService != null
      *
-     * post Il controller è pronto a verificare lo stato di configurazione iniziale.
+     * @post Il controller è pronto a verificare lo stato di configurazione iniziale.
      */
     public ConfigurazioneInizialeController(ImpostazioniService impostazioniService) {
         this.impostazioniService = impostazioniService;
@@ -35,7 +35,7 @@ public class ConfigurazioneInizialeController {
     /**
      * @brief Registra l'azione da eseguire quando l'operatore seleziona il collegamento a Impostazioni.
      *
-     * @param[in] apriImpostazioni Callback fornito da @ref FinestraPrincipaleController.
+     * @param[in] apriImpostazioni Callback fornito da FinestraPrincipaleController.
      *
      * @pre apriImpostazioni != null
      *

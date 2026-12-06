@@ -8,7 +8,7 @@ import javafx.fxml.FXML;
  * @brief Controller della sezione Edifici e della relativa maschera di inserimento/modifica.
  *
  * Gestisce l'elenco tabellare degli edifici e le operazioni di inserimento, rinomina
- * e cancellazione tramite @ref EdificioService.
+ * e cancellazione tramite EdificioService.
  *
  * @invariant edificioService != null && dialoghi != null
  * 
@@ -37,7 +37,7 @@ public class EdificiController {
     /**
      * @brief Inizializza la vista della sezione Edifici alla prima invocazione da parte di @c FXMLLoader.
      *
-     * Configura la tabella sulle entità @ref Edificio e carica l'elenco corrente.
+     * Configura la tabella sulle entità Edificio e carica l'elenco corrente.
      *
      * @post Alla prima chiamata la tabella degli edifici è configurata e popolata.
      */
@@ -49,7 +49,7 @@ public class EdificiController {
     /**
      * @brief Avvia l'inserimento di un nuovo edificio aprendo la maschera vuota.
      *
-     * @post Viene invocato @ref apriMaschera() per registrare un nuovo edificio.
+     * @post Viene invocato apriMaschera() per registrare un nuovo edificio.
      */
     @FXML
     public void nuovoEdificio() {
@@ -59,7 +59,7 @@ public class EdificiController {
     /**
      * @brief Avvia la modifica del nome dell'edificio selezionato in tabella.
      *
-     * Delega a @ref apriMaschera(Edificio) l'apertura della maschera precompilata.
+     * Delega ad apriMaschera(Edificio) l'apertura della maschera precompilata.
      *
      * @post La maschera di modifica viene aperta per l'edificio selezionato, se presente.
      */
@@ -71,8 +71,8 @@ public class EdificiController {
     /**
      * @brief Elimina l'edificio selezionato previa conferma esplicita dell'operatore.
      *
-     * Invoca @c edificioService.eliminaEdificio(...) tramite @ref EsecutoreInBackground; se esistono aule
-     * associate mostra l'elenco dei riferimenti pendenti tramite @ref GestoreErrori.
+     * Invoca @c edificioService.eliminaEdificio(...) tramite EsecutoreInBackground; se esistono aule
+     * associate mostra l'elenco dei riferimenti pendenti tramite GestoreErrori.
      *
      * @post Se confermata e priva di aule associate, l'edificio è rimosso e la tabella aggiornata.
      */
@@ -84,7 +84,7 @@ public class EdificiController {
     /**
      * @brief Apre la maschera modale vuota per inserire un nuovo edificio.
      *
-     * Collega il salvataggio a @c edificioService.aggiungiEdificio(...) tramite @ref EsecutoreInBackground.
+     * Collega il salvataggio a @c edificioService.aggiungiEdificio(...) tramite EsecutoreInBackground.
      *
      * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in errore resta aperta.
      */

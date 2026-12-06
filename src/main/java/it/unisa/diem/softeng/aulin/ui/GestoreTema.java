@@ -30,7 +30,7 @@ public class GestoreTema {
      * 
      * @pre scenaPrincipale != null && iniziale != null
      * 
-     * @post @ref getModalitaCorrente() == iniziale e la scena principale utilizza i relativi fogli CSS.
+     * @post getModalitaCorrente() == iniziale e la scena principale utilizza i relativi fogli CSS.
      */
     public GestoreTema(Scene scenaPrincipale, ModalitaVisualizzazione iniziale) {
         this.scenaPrincipale = scenaPrincipale;
@@ -44,7 +44,7 @@ public class GestoreTema {
      * 
      * @pre modalita != null
      * 
-     * @post @ref getModalitaCorrente() == modalita e @c scenaPrincipale riflette immediatamente il nuovo tema.
+     * @post getModalitaCorrente() == modalita e @c scenaPrincipale riflette immediatamente il nuovo tema.
      */
     public void applica(ModalitaVisualizzazione modalita) {
         
@@ -53,7 +53,7 @@ public class GestoreTema {
     /**
      * @brief Applica i fogli di stile della modalità corrente a una scena secondaria.
      *
-     * Utilizzato da @ref Dialoghi#apriMaschera(javafx.scene.Parent, String) per uniformare
+     * Utilizzato da Dialoghi#apriMaschera(javafx.scene.Parent, String) per uniformare
      * le maschere modali e le finestre di dettaglio.
      *
      * @param[in] scena Scena a cui applicare il tema corrente.
@@ -69,7 +69,7 @@ public class GestoreTema {
     /**
      * @brief Applica i fogli di stile della modalità corrente a un pannello di dialogo JavaFX.
      *
-     * Utilizzato da @ref Dialoghi per stilizzare @c Alert e finestre di conferma o scelta.
+     * Utilizzato da Dialoghi per stilizzare @c Alert e finestre di conferma o scelta.
      *
      * @param[in] pannello Pannello @c DialogPane da stilizzare.
      * 
@@ -84,7 +84,7 @@ public class GestoreTema {
     /**
      * @brief Restituisce la modalità di visualizzazione correntemente attiva.
      *
-     * @return Valore corrente di @ref ModalitaVisualizzazione (mai @c null).
+     * @return Valore corrente di ModalitaVisualizzazione (mai @c null).
      */
     public ModalitaVisualizzazione getModalitaCorrente() {
         return modalitaCorrente;
