@@ -164,4 +164,15 @@ public class Aula {
     public int hashCode() {
         return 0;
     }
+
+    @Override
+    public String toString() {
+        return "Aula{" +
+                "codice='" + codice + '\'' +
+                ", nome='" + nome + '\'' +
+                ", edificio=" + edificio +
+                ", piano='" + piano + '\'' +
+                ", capienza=" + capienza +
+                '}';
+    }
 }

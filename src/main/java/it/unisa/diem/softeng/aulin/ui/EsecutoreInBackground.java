@@ -12,12 +12,12 @@ import java.util.function.Consumer;
  *
  * @see PrenotazioniController
  */
-public final class Esecutore {
+public final class EsecutoreInBackground {
 
     /**
      * @brief Costruttore privato per impedire l'istanziazione della classe di utilità.
      */
-    private Esecutore() {
+    private EsecutoreInBackground() {
     }
 
     /**

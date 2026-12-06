@@ -106,4 +106,13 @@ public class Docente {
     public int hashCode() {
         return 0;
     }
+
+    @Override
+    public String toString() {
+        return "Docente{" +
+                "mail='" + mail + '\'' +
+                ", nome='" + nome + '\'' +
+                ", cognome='" + cognome + '\'' +
+                '}';
+    }
 }

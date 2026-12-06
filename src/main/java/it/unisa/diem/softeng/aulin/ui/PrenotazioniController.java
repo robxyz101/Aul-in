@@ -10,15 +10,15 @@ import javafx.fxml.FXML;
  * @brief Controller della sezione Prenotazioni e della relativa maschera di inserimento/modifica.
  *
  * Gestisce l'elenco tabellare ordinato per data e ora, i filtri per aula, docente e
- * intervallo di date (FI4.1–FI4.6, UC11), l'inserimento singolo e ricorrente con
- * consultazione delle aule libere (IU3.1, IU3.2, UC6–UC8), la modifica (UC9),
- * la cancellazione con gestione delle serie (UC10) e il reinvio delle notifiche fallite (UC13).
+ * intervallo di date, l'inserimento singolo e ricorrente con
+ * consultazione delle aule libere, la modifica,
+ * la cancellazione con gestione delle serie e il reinvio delle notifiche fallite.
  *
  * @invariant ricercaService != null && prenotazioneService != null && dialoghi != null
  * @see PrenotazioneService
  * @see RicercaService
  * @see Dialoghi
- * @see Esecutore
+ * @see EsecutoreInBackground
  * @see GestoreErrori
  */
 public class PrenotazioniController {
@@ -64,7 +64,7 @@ public class PrenotazioniController {
      * @brief Applica i filtri selezionati (aula, docente, intervallo di date) all'elenco prenotazioni.
      *
      * Invoca @c ricercaService.filtraPrenotazioni(...) e aggiorna la tabella; segnala eventuali
-     * intervalli di date non validi o l'assenza di risultati (UC11 3a, 4a).
+     * intervalli di date non validi o l'assenza di risultati .
      *
      * @post La tabella riflette i soli elementi corrispondenti ai filtri, oppure mostra l'errore di validazione.
      */

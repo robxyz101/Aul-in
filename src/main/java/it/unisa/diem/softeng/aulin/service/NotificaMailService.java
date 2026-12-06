@@ -2,6 +2,8 @@ package it.unisa.diem.softeng.aulin.service;
 
 import it.unisa.diem.softeng.aulin.model.Prenotazione;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
+import sun.plugin2.message.Message;
+
 import java.util.List;
 
 /**
@@ -30,7 +32,7 @@ public class NotificaMailService implements NotificaService {
      * Ultimo messaggio e-mail non recapitato, conservato in memoria per il reinvio (FI10.10).
      * Nota: tipizzare come {@code jakarta.mail.Message} dopo aver aggiunto la dipendenza Jakarta Mail al pom.xml.
      */
-    private Object ultimoInvioFallito;
+    private Message ultimoInvioFallito;
 
     /**
      * @brief Costruisce il servizio di notifica e-mail collegandolo all'archivio e al mittente di sistema.

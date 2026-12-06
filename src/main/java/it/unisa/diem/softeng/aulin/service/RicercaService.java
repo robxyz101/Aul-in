@@ -74,7 +74,7 @@ public class RicercaService {
      *
      * @throws ValidazioneException Se capienzaMinima è valorizzata con un valore <= 0.
      */
-    public List<Aula> cercaAule(String nome, String codice, Integer capienzaMinima) {
+    public List<Aula> cercaAule(String query, Integer capienzaMinima) {
         return null;
     }
 

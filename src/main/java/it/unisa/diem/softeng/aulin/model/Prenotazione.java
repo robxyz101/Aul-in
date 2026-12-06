@@ -86,7 +86,6 @@ public class Prenotazione {
      *
      * @param[in] aula Aula alla quale viene assegnata la prenotazione.
      * @param[in] docente Docente responsabile dell'attività.
-     * @param[in] corso Corso universitario associato, null se non previsto.
      * @param[in] tipologia Tipologia dell'attività prenotata.
      * @param[in] denominazione Titolo o descrizione dell'attività.
      * @param[in] data Data in cui si svolge questa occorrenza.
@@ -120,7 +119,6 @@ public class Prenotazione {
      * alla prenotazione.
      * @param[in] aula Aula alla quale viene assegnata la prenotazione.
      * @param[in] docente Docente responsabile dell'attività.
-     * @param[in] corso Corso universitario associato, null se non previsto.
      * @param[in] tipologia Tipologia dell'attività prenotata.
      * @param[in] denominazione Titolo o descrizione dell'attività.
      * @param[in] data Data in cui si svolge la prenotazione.
@@ -152,7 +150,6 @@ public class Prenotazione {
      * @param[in] id Identificativo UUID della singola prenotazione.
      * @param[in] aula Aula alla quale viene assegnata la prenotazione.
      * @param[in] docente Docente responsabile dell'attività.
-     * @param[in] corso Corso universitario associato, null se non previsto.
      * @param[in] tipologia Tipologia dell'attività prenotata.
      * @param[in] denominazione Titolo o descrizione dell'attività.
      * @param[in] data Data in cui si svolge questa occorrenza.
@@ -179,7 +176,7 @@ public class Prenotazione {
     /**
      * @brief Aggiorna i dati modificabili di una prenotazione.
      *
-     * Modifica l'aula, il docente, il corso, la tipologia dell'attività,
+     * Modifica l'aula, il docente, la tipologia dell'attività,
      * la denominazione, la data e la fascia oraria.
      *
      * L'identificativo della prenotazione e l'eventuale identificativo
@@ -187,7 +184,6 @@ public class Prenotazione {
      *
      * @param[in] aula Nuova aula assegnata alla prenotazione.
      * @param[in] docente Nuovo docente responsabile dell'attività.
-     * @param[in] corso Nuovo corso associato, null se non previsto.
      * @param[in] tipologia Nuova tipologia dell'attività.
      * @param[in] denominazione Nuovo titolo o descrizione dell'attività.
      * @param[in] data Nuova data della prenotazione.
@@ -219,7 +215,7 @@ public class Prenotazione {
      * @return true se la prenotazione appartiene a una serie ricorrente,
      * false altrimenti.
      */
-    public boolean isRicorente() {
+    public boolean isRicorrente() {
         return idSerie != null;
     }
 
