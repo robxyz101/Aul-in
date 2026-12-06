@@ -8,7 +8,7 @@ import javafx.fxml.FXML;
  * @brief Controller della sezione Edifici e della relativa maschera di inserimento/modifica.
  *
  * Gestisce l'elenco tabellare degli edifici e le operazioni di inserimento, rinomina
- * e cancellazione tramite @ref EdificioService (UC4, BF11).
+ * e cancellazione tramite @ref EdificioService.
  *
  * @invariant edificioService != null && dialoghi != null
  * 
@@ -47,7 +47,7 @@ public class EdificiController {
     }
 
     /**
-     * @brief Avvia l'inserimento di un nuovo edificio aprendo la maschera vuota (UC4).
+     * @brief Avvia l'inserimento di un nuovo edificio aprendo la maschera vuota.
      *
      * @post Viene invocato @ref apriMaschera() per registrare un nuovo edificio.
      */
@@ -57,7 +57,7 @@ public class EdificiController {
     }
 
     /**
-     * @brief Avvia la modifica del nome dell'edificio selezionato in tabella (UC4).
+     * @brief Avvia la modifica del nome dell'edificio selezionato in tabella.
      *
      * Delega a @ref apriMaschera(Edificio) l'apertura della maschera precompilata.
      *
@@ -69,9 +69,9 @@ public class EdificiController {
     }
 
     /**
-     * @brief Elimina l'edificio selezionato previa conferma esplicita dell'operatore (UC4, IU2.3).
+     * @brief Elimina l'edificio selezionato previa conferma esplicita dell'operatore.
      *
-     * Invoca @c edificioService.eliminaEdificio(...) tramite @ref Esecutore; se esistono aule
+     * Invoca @c edificioService.eliminaEdificio(...) tramite @ref EsecutoreInBackground; se esistono aule
      * associate mostra l'elenco dei riferimenti pendenti tramite @ref GestoreErrori.
      *
      * @post Se confermata e priva di aule associate, l'edificio è rimosso e la tabella aggiornata.
@@ -84,7 +84,7 @@ public class EdificiController {
     /**
      * @brief Apre la maschera modale vuota per inserire un nuovo edificio.
      *
-     * Collega il salvataggio a @c edificioService.aggiungiEdificio(...) tramite @ref Esecutore.
+     * Collega il salvataggio a @c edificioService.aggiungiEdificio(...) tramite @ref EsecutoreInBackground.
      *
      * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in errore resta aperta.
      */

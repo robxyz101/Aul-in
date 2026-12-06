@@ -8,7 +8,7 @@ import it.unisa.diem.softeng.aulin.storage.ArchivioException;
 /**
  * @brief Classe di utilità priva di stato per la traduzione delle eccezioni in messaggi per l'operatore.
  *
- * Centralizza la formattazione dei messaggi di errore in lingua italiana (NF11) per
+ * Centralizza la formattazione dei messaggi di errore in lingua italiana per
  * @ref ValidazioneException, @ref SovrapposizioneException (con elenco completo dei conflitti),
  * @ref RiferimentoPendenteException (con elenco completo di prenotazioni o aule collegate)
  * e @ref ArchivioException (unica dipendenza controllata del package @c ui da @c storage).
@@ -27,7 +27,7 @@ public final class GestoreErrori {
     }
 
     /**
-     * @brief Traduce un'eccezione in un messaggio leggibile e completo per l'operatore (IU2.1, IU2.2).
+     * @brief Traduce un'eccezione in un messaggio leggibile e completo per l'operatore.
      *
      * Gestisce in modo specifico @ref ValidazioneException, @ref SovrapposizioneException,
      * @ref RiferimentoPendenteException e @ref ArchivioException, fornendo un messaggio
@@ -46,7 +46,7 @@ public final class GestoreErrori {
     }
 
     /**
-     * @brief Estrae il nome del campo associato a un errore di validazione per evidenziarlo nella maschera (IU2.1).
+     * @brief Estrae il nome del campo associato a un errore di validazione per evidenziarlo nella maschera.
      *
      * @param[in] e Eccezione di validazione sollevata da un'entità di @c model o da un servizio.
      * 

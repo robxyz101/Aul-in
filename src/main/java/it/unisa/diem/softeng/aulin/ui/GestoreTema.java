@@ -9,7 +9,7 @@ import javafx.scene.control.DialogPane;
  *
  * Mantiene la modalità corrente (@c NORMALE, @c HIGH_CONTRAST o @c EYE_REST), applica
  * il foglio comune @c base.css insieme al foglio specifico del tema alla scena principale
- * e fornisce i metodi per uniformare finestre modali e @c DialogPane (IU5.1–IU5.3, NF12).
+ * e fornisce i metodi per uniformare finestre modali e @c DialogPane.
  *
  * @invariant scenaPrincipale != null
  * @invariant modalitaCorrente != null
@@ -26,7 +26,7 @@ public class GestoreTema {
      * @brief Costruisce il gestore del tema e applica subito la modalità iniziale alla scena principale.
      *
      * @param[in] scenaPrincipale Scena della finestra principale dell'applicazione.
-     * @param[in] iniziale Modalità di visualizzazione salvata nelle impostazioni (IU5.3).
+     * @param[in] iniziale Modalità di visualizzazione salvata nelle impostazioni.
      * 
      * @pre scenaPrincipale != null && iniziale != null
      * 

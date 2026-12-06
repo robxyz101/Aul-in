@@ -32,7 +32,7 @@ public class NotificaMailService implements NotificaService {
      * Ultimo messaggio e-mail non recapitato, conservato in memoria per il reinvio (FI10.10).
      * Nota: tipizzare come {@code jakarta.mail.Message} dopo aver aggiunto la dipendenza Jakarta Mail al pom.xml.
      */
-    private Message ultimoInvioFallito;
+    private Object ultimoInvioFallito;
 
     /**
      * @brief Costruisce il servizio di notifica e-mail collegandolo all'archivio e al mittente di sistema.

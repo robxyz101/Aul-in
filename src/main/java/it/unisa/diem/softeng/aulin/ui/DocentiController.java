@@ -8,8 +8,8 @@ import javafx.fxml.FXML;
 /**
  * @brief Controller della sezione Docenti e della relativa maschera di inserimento/modifica.
  *
- * Gestisce l'elenco tabellare ordinato per cognome e nome, la ricerca per cognome o e-mail (UC5)
- * e le operazioni di inserimento, modifica e cancellazione dei docenti (UC2).
+ * Gestisce l'elenco tabellare ordinato per cognome e nome, la ricerca per cognome o mail
+ * e le operazioni di inserimento, modifica e cancellazione dei docenti.
  *
  * @invariant docenteService != null && ricercaService != null && dialoghi != null
  * 
@@ -54,7 +54,7 @@ public class DocentiController {
     }
 
     /**
-     * @brief Filtra l'elenco dei docenti in base al testo di ricerca (cognome o e-mail) (UC5).
+     * @brief Filtra l'elenco dei docenti in base al testo di ricerca (cognome o mail).
      *
      * Invoca @c ricercaService.cercaDocenti(...) e aggiorna la tabella, segnalando l'eventuale
      * assenza di corrispondenze.
@@ -67,7 +67,7 @@ public class DocentiController {
     }
 
     /**
-     * @brief Avvia l'inserimento di un nuovo docente aprendo la maschera vuota (UC2).
+     * @brief Avvia l'inserimento di un nuovo docente aprendo la maschera vuota.
      *
      * @post Viene invocato @ref apriMaschera() per l'inserimento di un nuovo docente.
      */
@@ -77,7 +77,7 @@ public class DocentiController {
     }
 
     /**
-     * @brief Avvia la modifica del docente selezionato in tabella (UC2).
+     * @brief Avvia la modifica del docente selezionato in tabella.
      *
      * Delega a @ref apriMaschera(Docente) l'apertura della maschera precompilata.
      *
@@ -89,9 +89,9 @@ public class DocentiController {
     }
 
     /**
-     * @brief Elimina il docente selezionato previa conferma esplicita dell'operatore (UC2, IU2.3).
+     * @brief Elimina il docente selezionato previa conferma esplicita dell'operatore.
      *
-     * Invoca @c docenteService.eliminaDocente(...) tramite @ref Esecutore; in caso di prenotazioni
+     * Invoca @c docenteService.eliminaDocente(...) tramite @ref EsecutoreInBackground; in caso di prenotazioni
      * collegate mostra l'errore formattato da @ref GestoreErrori.
      *
      * @post Se confermata e priva di riferimenti pendenti, il docente è rimosso e la tabella aggiornata.
@@ -104,7 +104,7 @@ public class DocentiController {
     /**
      * @brief Apre la maschera modale vuota per inserire un nuovo docente.
      *
-     * Collega il salvataggio a @c docenteService.aggiungiDocente(...) tramite @ref Esecutore.
+     * Collega il salvataggio a @c docenteService.aggiungiDocente(...) tramite @ref EsecutoreInBackground.
      *
      * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in errore resta aperta.
      */

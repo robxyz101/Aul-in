@@ -4,11 +4,11 @@ import it.unisa.diem.softeng.aulin.service.ImpostazioniService;
 import javafx.fxml.FXML;
 
 /**
- * @brief Controller del banner superiore di configurazione iniziale (UC1, BF05).
+ * @brief Controller del banner superiore di configurazione iniziale.
  *
  * Verifica tramite @ref ImpostazioniService quali anagrafiche minime (edifici, aule, docenti)
  * manchino ancora per operare, visualizza il banner elencando i soli elementi mancanti
- * e offre un collegamento diretto alla sezione Impostazioni per importare un archivio (FI5.1, FI5.2).
+ * e offre un collegamento diretto alla sezione Impostazioni per importare un archivio.
  *
  * @invariant impostazioniService != null
  *
@@ -49,7 +49,7 @@ public class ConfigurazioneInizialeController {
      * @brief Aggiorna la visibilità e il contenuto del banner in base alle anagrafiche mancanti.
      *
      * Interroga @c impostazioniService.getAnagraficheMancanti(): se la lista è vuota nasconde
-     * il banner; altrimenti lo mostra indicando i soli elementi ancora da inserire (FI5.1).
+     * il banner; altrimenti lo mostra indicando i soli elementi ancora da inserire.
      *
      * @post Il banner è visibile se e solo se manca almeno un'anagrafica minima.
      */

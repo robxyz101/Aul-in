@@ -44,13 +44,11 @@ public class ArchivioFile implements ArchivioDati {
      * Non esegue operazioni di I/O: lo stato delle collezioni resta vuoto finché non viene invocato @ref carica().
      *
      * @param[in] percorsoFile Percorso del file di archivio su disco.
-     * @param[in] prenotazioniPerData Mappa ordinata per l'indicizzazione delle prenotazioni per data.
-     * @param[in] prenotazioniPerSerie Mappa per l'indicizzazione delle prenotazioni ricorrenti per serie.
-     * @param[in] prenotazioniPerId Mappa per l'indicizzazione delle prenotazioni per identificativo univoco.
+     * @param[in] percorsoImpostazioni Percorso del file di archivio delel impostazioni su disco.
      *
-     * @pre percorsoFile != null && prenotazioniPerData != null && prenotazioniPerSerie != null && prenotazioniPerId != null
+     * @pre percorsoFile != null && percorsoImpostazioni != null
      *
-     * @post L'istanza è associata a @c percorsoFile e agli indici interni forniti, pronta per il caricamento.
+     * @post L'istanza è associata a @c percorsoFile ed @c percorsoImpostazioni e agli indici interni forniti, pronta per il caricamento.
      */
     public ArchivioFile(Path percorsoFile, Path percorsoImpostazioni) {
         this.percorsoFile = percorsoFile;

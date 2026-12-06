@@ -30,7 +30,7 @@ public enum Periodo {
     }
 
     /**
-     * @brief Restituisce l'etichetta in lingua italiana associata al periodo (NF11).
+     * @brief Restituisce l'etichetta in lingua italiana associata al periodo.
      *
      * @return Etichetta leggibile dall'operatore.
      */

@@ -5,11 +5,11 @@ import it.unisa.diem.softeng.aulin.service.ImpostazioniService;
 import javafx.fxml.FXML;
 
 /**
- * @brief Controller della sezione Impostazioni (UC14, UC15).
+ * @brief Controller della sezione Impostazioni.
  *
- * Consente di cambiare la modalità di visualizzazione grafica (IU5.1–IU5.3), attivare o
- * disattivare le notifiche e-mail ai docenti (IU6.1), importare un archivio da file previa
- * conferma (IU6.2) e creare una copia di backup (FI12.5).
+ * Consente di cambiare la modalità di visualizzazione grafica, attivare o
+ * disattivare le notifiche e-mail ai docenti, importare un archivio da file previa
+ * conferma e creare una copia di backup.
  *
  * @invariant impostazioniService != null && gestoreTema != null && dialoghi != null
  * 
@@ -55,11 +55,11 @@ public class ImpostazioniController {
     }
 
     /**
-     * @brief Applica immediatamente una nuova modalità di visualizzazione e ne salva la scelta (IU5.1–IU5.3).
+     * @brief Applica immediatamente una nuova modalità di visualizzazione e ne salva la scelta.
      *
      * Invoca @ref GestoreTema#applica(ModalitaVisualizzazione) e persiste l'impostazione
      * sul file delle impostazioni tramite @ref ImpostazioniService; se il salvataggio fallisce
-     * la modalità resta attiva nella sessione corrente e l'operatore ne è avvisato (UC14 4a).
+     * la modalità resta attiva nella sessione corrente e l'operatore ne è avvisato.
      *
      * @param[in] modalita Nuova modalità grafica selezionata dall'operatore.
      *
@@ -72,10 +72,10 @@ public class ImpostazioniController {
     }
 
     /**
-     * @brief Attiva o disattiva l'invio delle notifiche e-mail ai docenti (IU6.1, FI9.8).
+     * @brief Attiva o disattiva l'invio delle notifiche e-mail ai docenti.
      *
      * Aggiorna e persiste la preferenza tramite @ref ImpostazioniService, mostrando l'esito
-     * o l'eventuale avviso di mancato salvataggio (UC14 4a).
+     * o l'eventuale avviso di mancato salvataggio.
      *
      * @param[in] attive @c true per abilitare l'invio delle notifiche, @c false per disabilitarlo.
      * 
@@ -86,7 +86,7 @@ public class ImpostazioniController {
     }
 
     /**
-     * @brief Avvia il caricamento di un archivio da un file selezionato dall'operatore (UC15, IU6.2).
+     * @brief Avvia il caricamento di un archivio da un file selezionato dall'operatore.
      *
      * Apre un @c FileChooser nativo, chiede conferma con @ref Dialoghi#conferma(String) se
      * l'archivio corrente non è vuoto e invoca @c impostazioniService.importaArchivio(...).
@@ -101,7 +101,7 @@ public class ImpostazioniController {
     }
 
     /**
-     * @brief Crea una copia di backup dell'archivio dati corrente nel percorso scelto dall'operatore (FI12.5).
+     * @brief Crea una copia di backup dell'archivio dati corrente nel percorso scelto dall'operatore.
      *
      * Apre un @c FileChooser nativo per il salvataggio ed esegue @c impostazioniService.esportaBackup(...),
      * esportando i soli dati dell'archivio (senza le impostazioni) e segnalando esito o errori

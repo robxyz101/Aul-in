@@ -7,8 +7,8 @@ import javafx.util.Callback;
  * @brief Controller della finestra principale e della navigazione tra le sezioni.
  *
  * Gestisce il menu laterale per passare tra Prenotazioni, Aule, Docenti, Edifici,
- * Dashboard e Impostazioni (IU1.1), carica le viste FXML nell'area centrale mediante
- * la controller factory e coordina l'aggiornamento del banner di configurazione iniziale (UC1).
+ * Dashboard e Impostazioni, carica le viste FXML nell'area centrale mediante
+ * la controller factory e coordina l'aggiornamento del banner di configurazione iniziale.
  *
  * @invariant fabbricaController != null
  * 
@@ -46,7 +46,7 @@ public class FinestraPrincipaleController {
     }
 
     /**
-     * @brief Carica e visualizza la sezione di gestione delle prenotazioni (UC6–UC11).
+     * @brief Carica e visualizza la sezione di gestione delle prenotazioni.
      *
      * @post L'area centrale mostra la vista Prenotazioni e lo stato del banner è aggiornato.
      */
@@ -56,7 +56,7 @@ public class FinestraPrincipaleController {
     }
 
     /**
-     * @brief Carica e visualizza la sezione di gestione dell'anagrafica aule (UC3, UC5).
+     * @brief Carica e visualizza la sezione di gestione dell'anagrafica aule.
      *
      * @post L'area centrale mostra la vista Aule e lo stato del banner è aggiornato.
      */
@@ -66,7 +66,7 @@ public class FinestraPrincipaleController {
     }
 
     /**
-     * @brief Carica e visualizza la sezione di gestione dell'anagrafica docenti (UC2, UC5).
+     * @brief Carica e visualizza la sezione di gestione dell'anagrafica docenti.
      *
      * @post L'area centrale mostra la vista Docenti e lo stato del banner è aggiornato.
      */
@@ -76,7 +76,7 @@ public class FinestraPrincipaleController {
     }
 
     /**
-     * @brief Carica e visualizza la sezione di gestione dell'anagrafica edifici (UC4).
+     * @brief Carica e visualizza la sezione di gestione dell'anagrafica edifici.
      *
      * @post L'area centrale mostra la vista Edifici e lo stato del banner è aggiornato.
      */
@@ -86,7 +86,7 @@ public class FinestraPrincipaleController {
     }
 
     /**
-     * @brief Carica e visualizza la sezione opzionale della dashboard di controllo (UC12).
+     * @brief Carica e visualizza la sezione opzionale della dashboard di controllo.
      *
      * @post L'area centrale mostra la vista Dashboard e lo stato del banner è aggiornato.
      */
@@ -96,7 +96,7 @@ public class FinestraPrincipaleController {
     }
 
     /**
-     * @brief Carica e visualizza la sezione delle impostazioni applicative (UC14, UC15).
+     * @brief Carica e visualizza la sezione delle impostazioni applicative.
      *
      * @post L'area centrale mostra la vista Impostazioni e lo stato del banner è aggiornato.
      */

@@ -50,7 +50,7 @@ public class PrenotazioniController {
      *
      * Configura le colonne della tabella sulle entità @ref Prenotazione, popola i filtri,
      * carica l'elenco iniziale e disabilita il comando di nuova prenotazione se mancano
-     * aule o docenti (UC7 1a). Le invocazioni successive dovute al caricamento della maschera
+     * aule o docenti. Le invocazioni successive dovute al caricamento della maschera
      * non reinizializzano la sezione.
      *
      * @post Alla prima chiamata la tabella e i filtri della sezione sono configurati e popolati.
@@ -84,9 +84,9 @@ public class PrenotazioniController {
     }
 
     /**
-     * @brief Avvia l'inserimento di una nuova prenotazione singola o ricorrente (UC7, UC8).
+     * @brief Avvia l'inserimento di una nuova prenotazione singola o ricorrente.
      *
-     * Verifica la presenza di almeno un'aula e un docente (UC7 1a) e, se soddisfatta,
+     * Verifica la presenza di almeno un'aula e un docente e, se soddisfatta,
      * delega l'apertura della maschera vuota a @ref apriMaschera().
      *
      * @post La maschera di inserimento viene aperta, oppure viene mostrato l'avviso di anagrafiche mancanti.
@@ -97,7 +97,7 @@ public class PrenotazioniController {
     }
 
     /**
-     * @brief Avvia la modifica della prenotazione correntemente selezionata in tabella (UC9).
+     * @brief Avvia la modifica della prenotazione correntemente selezionata in tabella.
      *
      * Se una riga è selezionata delega a @ref apriMaschera(Prenotazione) l'apertura
      * della maschera precompilata con i dati della prenotazione.
@@ -110,12 +110,12 @@ public class PrenotazioniController {
     }
 
     /**
-     * @brief Avvia la cancellazione della prenotazione selezionata in tabella (UC10).
+     * @brief Avvia la cancellazione della prenotazione selezionata in tabella.
      *
      * Per una prenotazione ricorrente richiede la scelta della variante tramite
      * @ref Dialoghi#scegli(String, String...) (singola occorrenza, future o intera serie),
-     * chiede conferma esplicita tramite @ref Dialoghi#conferma(String) (IU2.3), esegue
-     * l'operazione in background con @ref Esecutore e gestisce l'esito tramite @ref mostraEsito(EsitoInvio).
+     * chiede conferma esplicita tramite @ref Dialoghi#conferma(String), esegue
+     * l'operazione in background con @ref EsecutoreInBackground e gestisce l'esito tramite @ref mostraEsito(EsitoInvio).
      *
      * @post Se confermata e riuscita, la tabella è aggiornata e l'esito viene comunicato all'operatore.
      */
@@ -129,9 +129,9 @@ public class PrenotazioniController {
      *
      * Carica la vista della maschera registrando @c this come controller, la apre tramite
      * @ref Dialoghi#apriMaschera(javafx.scene.Parent, String) e collega il salvataggio
-     * alle operazioni di creazione di @ref PrenotazioneService eseguite tramite @ref Esecutore.
+     * alle operazioni di creazione di @ref PrenotazioneService eseguite tramite @ref EsecutoreInBackground.
      *
-     * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in caso di errore resta aperta (IU2.1).
+     * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in caso di errore resta aperta .
      */
     private void apriMaschera() {
         
@@ -140,9 +140,9 @@ public class PrenotazioniController {
     /**
      * @brief Apre la maschera modale precompilata per modificare una prenotazione esistente.
      *
-     * Disabilita i controlli di attivazione ricorrenza (UC9), chiede tramite @ref Dialoghi#scegli
+     * Disabilita i controlli di attivazione ricorrenza, chiede tramite @ref Dialoghi#scegli
      * la portata della modifica se @c p appartiene a una serie, ed esegue l'aggiornamento
-     * tramite @ref Esecutore mantenendo aperta la maschera in caso di errore.
+     * tramite @ref EsecutoreInBackground mantenendo aperta la maschera in caso di errore.
      *
      * @param[in] p Prenotazione selezionata da modificare.
      *
@@ -157,7 +157,7 @@ public class PrenotazioniController {
     /**
      * @brief Abilita o disabilita il selettore della data di termine nella maschera al cambio dell'opzione ricorrenza.
      *
-     * Collegato nel file FXML della maschera al controllo "Ripeti ogni settimana" (IU3.1).
+     * Collegato nel file FXML della maschera al controllo "Ripeti ogni settimana".
      *
      * @post La visibilità/abilitazione della data di termine è coerente con lo stato della ricorrenza.
      */
@@ -167,7 +167,7 @@ public class PrenotazioniController {
     }
 
     /**
-     * @brief Mostra le aule disponibili per data, fascia oraria e criteri inseriti nella maschera (UC6, IU3.2).
+     * @brief Mostra le aule disponibili per data, fascia oraria e criteri inseriti nella maschera.
      *
      * Interroga @ref RicercaService per ottenere le aule libere e l'eventuale proposta
      * dell'aula ottimale senza abbandonare l'inserimento corrente.
@@ -180,7 +180,7 @@ public class PrenotazioniController {
     }
 
     /**
-     * @brief Imposta nel campo aula della maschera l'aula selezionata dal pannello delle aule libere (IU3.2).
+     * @brief Imposta nel campo aula della maschera l'aula selezionata dal pannello delle aule libere.
      *
      * @post Il selettore dell'aula della maschera punta all'aula scelta dall'elenco delle aule disponibili.
      */
@@ -190,11 +190,11 @@ public class PrenotazioniController {
     }
 
     /**
-     * @brief Comunica all'operatore l'esito dell'operazione e dell'eventuale notifica e-mail (IU2.2, FI9.5, FI9.10).
+     * @brief Comunica all'operatore l'esito dell'operazione e dell'eventuale notifica mail.
      *
      * Se @c esito vale @c EsitoInvio.FALLITO, segnala che l'operazione sulla prenotazione
      * è comunque riuscita, propone il reinvio con @ref Dialoghi#proponiReinvio(String) e,
-     * in caso di conferma, invoca @c prenotazioneService.reinviaNotifica() tramite @ref Esecutore.
+     * in caso di conferma, invoca @c prenotazioneService.reinviaNotifica() tramite @ref EsecutoreInBackground.
      *
      * @param[in] esito Esito restituito dal servizio al termine dell'operazione sulla prenotazione.
      * 
