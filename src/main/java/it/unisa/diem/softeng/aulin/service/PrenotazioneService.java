@@ -11,13 +11,13 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * @brief Servizio applicativo centrale per la gestione del ciclo di vita delle prenotazioni (UC8-UC11, UC14).
+ * @brief Servizio applicativo centrale per la gestione del ciclo di vita delle prenotazioni.
  *
  * Coordina creazione, modifica e cancellazione di prenotazioni singole e ricorrenti settimanali,
- * garantendo l'assenza di sovrapposizioni per aula e per docente (FI1.3, FI1.4, NF4), il rispetto
- * del vincolo sulle date non passate (FI1.7), l'integrità referenziale verso anagrafiche esistenti (ED7.1),
- * l'atomicità delle operazioni multi-occorrenza con rollback in caso di errore di persistenza (NF3)
- * e l'invio di una singola notifica riepilogativa per operazione tramite {@link NotificaService} (FI10.1-FI10.5).
+ * garantendo l'assenza di sovrapposizioni per aula e per docente, il rispetto del vincolo
+ * sulle date non passate, l'integrità referenziale verso le anagrafiche esistenti,
+ * l'atomicità delle operazioni multi-occorrenza con ripristino in caso di errore di persistenza
+ * e l'invio di una singola notifica riepilogativa per operazione tramite NotificaService.
  *
  * @invariant archivio != null
  * @invariant notificaService != null
@@ -36,7 +36,7 @@ public class PrenotazioneService {
      * @brief Costruisce il servizio prenotazioni iniettando l'archivio dati e il servizio di notifica.
      *
      * @param[in] archivio Astrazione dell'archivio dati su cui leggere e persistere le prenotazioni.
-     * @param[in] notificaService Astrazione del servizio di notifica ai docenti (mai null; usare {@link NotificaNullService} se disabilitato).
+     * @param[in] notificaService Astrazione del servizio di notifica ai docenti (mai null; usare NotificaNullService se disabilitato).
      *
      * @pre archivio != null && notificaService != null
      *
@@ -48,7 +48,7 @@ public class PrenotazioneService {
     }
 
     /**
-     * @brief Crea, valida e salva una nuova prenotazione singola, inviando la notifica di conferma al docente (UC8).
+     * @brief Crea, valida e salva una nuova prenotazione singola, inviando la notifica di conferma al docente.
      *
      * @param[in] codiceAula Codice identificativo dell'aula da prenotare.
      * @param[in] emailDocente E-mail identificativa del docente richiedente.
@@ -58,18 +58,18 @@ public class PrenotazioneService {
      * @param[in] inizio Orario di inizio dell'occupazione.
      * @param[in] fine Orario di fine dell'occupazione.
      *
-     * @pre Aula, docente ed eventuale corso esistono nell'archivio (ED7.1).
-     * @pre data != null && !data.isBefore(LocalDate.now()) (FI1.7).
-     * @pre inizio != null && fine != null && fine.isAfter(inizio) (FI1.2).
-     * @pre Non esistono prenotazioni sovrapposte per la stessa aula o per lo stesso docente (FI1.3, FI1.4).
+     * @pre Aula e docente esistono nell'archivio.
+     * @pre data != null && !data.isBefore(LocalDate.now())
+     * @pre inizio != null && fine != null && fine.isAfter(inizio)
+     * @pre Non esistono prenotazioni sovrapposte per la stessa aula o per lo stesso docente.
      *
-     * @return Esito dell'invio della notifica di conferma al docente ({@link EsitoInvio}).
+     * @return Esito dell'invio della notifica di conferma al docente.
      *
      * @post Se l'operazione riesce, la prenotazione è salvata nell'archivio e la notifica di conferma è stata richiesta;
-     *       in caso di conflitto o errore di salvataggio l'archivio resta invariato (NF3).
+     *       in caso di conflitto o errore di salvataggio l'archivio resta invariato.
      *
      * @throws ValidazioneException Se i dati non rispettano le invarianti di dominio, la data è passata o un riferimento non esiste.
-     * @throws SovrapposizioneException Se l'aula o il docente risultano già occupati nella fascia richiesta (FI1.5).
+     * @throws SovrapposizioneException Se l'aula o il docente risultano già occupati nella fascia richiesta.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public EsitoInvio creaPrenotazioneSingola(String codiceAula, String emailDocente,
@@ -80,12 +80,11 @@ public class PrenotazioneService {
     }
 
     /**
-     * @brief Genera, valida e salva atomicamente una serie di prenotazioni ricorrenti settimanali (UC9).
+     * @brief Genera, valida e salva atomicamente una serie di prenotazioni ricorrenti settimanali.
      *
-     * Genera un'istanza di {@link Prenotazione} ogni sette giorni da {@code dataInizio} fino a
-     * {@code dataFine} inclusa, condividendo un unico {@code idSerie} UUID (FI3.2, ED5.5).
-     * Verifica i conflitti su tutte le occorrenze prima di modificare l'archivio: se almeno
-     * una occorrenza è in conflitto l'intera serie viene rifiutata (FI3.4, FI3.5).
+     * Genera una prenotazione ogni sette giorni da dataInizio fino a dataFine inclusa,
+     * condividendo un unico idSerie. Verifica i conflitti su tutte le occorrenze prima di
+     * modificare l'archivio: se almeno una occorrenza è in conflitto l'intera serie viene rifiutata.
      *
      * @param[in] codiceAula Codice identificativo dell'aula.
      * @param[in] emailDocente E-mail identificativa del docente.
@@ -96,15 +95,15 @@ public class PrenotazioneService {
      * @param[in] inizio Orario di inizio comune a tutte le occorrenze.
      * @param[in] fine Orario di fine comune a tutte le occorrenze.
      *
-     * @pre Aula, docente ed eventuale corso esistono nell'archivio (ED7.1).
-     * @pre dataInizio != null && !dataInizio.isBefore(LocalDate.now()) (FI1.7).
-     * @pre dataFine != null && !dataFine.isBefore(dataInizio) (FI3.3).
-     * @pre inizio != null && fine != null && fine.isAfter(inizio) (FI1.2).
+     * @pre Aula e docente esistono nell'archivio.
+     * @pre dataInizio != null && !dataInizio.isBefore(LocalDate.now())
+     * @pre dataFine != null && !dataFine.isBefore(dataInizio)
+     * @pre inizio != null && fine != null && fine.isAfter(inizio)
      *
-     * @return Esito dell'invio dell'unica notifica riepilogativa della serie (FI10.4).
+     * @return Esito dell'invio dell'unica notifica riepilogativa della serie.
      *
      * @post Tutte le occorrenze della serie sono salvate in un'unica operazione atomica senza sovrapposizioni;
-     *       in caso di conflitto o errore di salvataggio nessuna occorrenza viene aggiunta (NF3).
+     *       in caso di conflitto o errore di salvataggio nessuna occorrenza viene aggiunta.
      *
      * @throws ValidazioneException Se i dati sono invalidi, le date violano i vincoli o un riferimento non esiste.
      * @throws SovrapposizioneException Se almeno una occorrenza entra in conflitto con prenotazioni esistenti.
@@ -119,13 +118,13 @@ public class PrenotazioneService {
     }
 
     /**
-     * @brief Modifica una singola prenotazione (o una singola occorrenza di una serie) verificando i conflitti (UC10, FI2.1).
+     * @brief Modifica una singola prenotazione (o una singola occorrenza di una serie) verificando i conflitti.
      *
      * Se la prenotazione appartiene a una serie ricorrente, la modifica riguarda esclusivamente
-     * l'occorrenza specificata, che mantiene invariati il proprio {@code id} e {@code idSerie} (UC10 3a, ED5.5).
-     * Il controllo conflitti esclude l'occorrenza stessa dal confronto (FI2.2).
+     * l'occorrenza specificata, che mantiene invariati il proprio id e idSerie.
+     * Il controllo conflitti esclude l'occorrenza stessa dal confronto.
      *
-     * @param[in] idPrenotazione Identificativo univoco UUID della prenotazione da modificare.
+     * @param[in] idPrenotazione Identificativo univoco della prenotazione da modificare.
      * @param[in] codiceAula Nuovo codice dell'aula.
      * @param[in] emailDocente Nuova e-mail del docente.
      * @param[in] tipologia Nuova tipologia di attività.
@@ -135,34 +134,34 @@ public class PrenotazioneService {
      * @param[in] fine Nuovo orario di fine.
      *
      * @pre Esiste nell'archivio una prenotazione con idPrenotazione.
-     * @pre I nuovi riferimenti (aula, docente, eventuale corso) esistono nell'archivio.
-     * @pre Se la data è modificata, non è antecedente alla data attuale (FI1.7); fine.isAfter(inizio).
+     * @pre I nuovi riferimenti (aula e docente) esistono nell'archivio.
+     * @pre data non è antecedente alla data attuale e fine.isAfter(inizio).
      *
-     * @return Esito dell'invio della notifica di modifica al docente (FI10.2).
+     * @return Esito dell'invio della notifica di modifica al docente.
      *
      * @post L'occorrenza è aggiornata e l'archivio salvato senza sovrapposizioni;
-     *       in caso di conflitto o errore di salvataggio lo stato precedente è preservato (NF3).
+     *       in caso di conflitto o errore di salvataggio lo stato precedente è preservato.
      *
      * @throws ValidazioneException Se idPrenotazione non esiste o uno dei nuovi parametri non è valido.
      * @throws SovrapposizioneException Se i nuovi dati generano un conflitto di aula o docente.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public EsitoInvio modificaSingolaOccorrenza(String idPrenotazione, String codiceAula, String emailDocente,
-                                                String codiceCorso, TipoAttivita tipologia, String denominazione,
+                                                TipoAttivita tipologia, String denominazione,
                                                 LocalDate data, LocalTime inizio, LocalTime fine)
             throws SovrapposizioneException, ArchivioException {
         return EsitoInvio.NON_ATTIVO;
     }
 
     /**
-     * @brief Modifica atomicamente un'occorrenza di una serie ricorrente e tutte le occorrenze successive (UC10, FI3.8).
+     * @brief Modifica atomicamente un'occorrenza di una serie ricorrente e tutte le occorrenze successive.
      *
-     * Seleziona tutte le prenotazioni aventi lo stesso {@code idSerie} della prenotazione indicata
+     * Seleziona tutte le prenotazioni aventi lo stesso idSerie della prenotazione indicata
      * e data non antecedente a quella dell'occorrenza selezionata, mantenendo la data propria di ciascuna
-     * occorrenza e applicando i nuovi valori di aula, docente, corso, tipologia, denominazione e orari.
+     * occorrenza e applicando i nuovi valori di aula, docente, tipologia, denominazione e orari.
      * Il controllo conflitti verifica tutte le occorrenze candidate in blocco escludendo i propri id originali.
      *
-     * @param[in] idPrenotazione Identificativo UUID dell'occorrenza a partire dalla quale applicare la modifica.
+     * @param[in] idPrenotazione Identificativo dell'occorrenza a partire dalla quale applicare la modifica.
      * @param[in] codiceAula Nuovo codice dell'aula per tutte le occorrenze selezionate.
      * @param[in] emailDocente Nuova e-mail del docente per tutte le occorrenze selezionate.
      * @param[in] tipologia Nuova tipologia di attività.
@@ -170,36 +169,36 @@ public class PrenotazioneService {
      * @param[in] inizio Nuovo orario di inizio.
      * @param[in] fine Nuovo orario di fine.
      *
-     * @pre Esiste una prenotazione ricorrente ({@code isRicorrente() == true}) con idPrenotazione.
+     * @pre Esiste una prenotazione ricorrente (isRicorrente() == true) con idPrenotazione.
      * @pre I nuovi riferimenti esistono nell'archivio e fine.isAfter(inizio).
      *
-     * @return Esito dell'invio dell'unica notifica riepilogativa di modifica (FI10.2, FI10.4).
+     * @return Esito dell'invio dell'unica notifica riepilogativa di modifica.
      *
      * @post Tutte le occorrenze con lo stesso idSerie e data >= data dell'occorrenza selezionata sono aggiornate
-     *       e salvate in un'unica operazione atomica; le occorrenze precedenti restano invariate (FI3.8, NF3).
+     *       e salvate in un'unica operazione atomica; le occorrenze precedenti restano invariate.
      *
      * @throws ValidazioneException Se la prenotazione non esiste, non è ricorrente o i nuovi dati non sono validi.
      * @throws SovrapposizioneException Se almeno una occorrenza futura entra in conflitto con altre prenotazioni.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public EsitoInvio modificaOccorrenzeFuture(String idPrenotazione, String codiceAula, String emailDocente,
-                                               String codiceCorso, TipoAttivita tipologia, String denominazione,
+                                               TipoAttivita tipologia, String denominazione,
                                                LocalTime inizio, LocalTime fine)
             throws SovrapposizioneException, ArchivioException {
         return EsitoInvio.NON_ATTIVO;
     }
 
     /**
-     * @brief Cancella una singola prenotazione (o una singola occorrenza di una serie) e notifica il docente (UC11, FI2.3, FI3.6).
+     * @brief Cancella una singola prenotazione (o una singola occorrenza di una serie) e notifica il docente.
      *
-     * @param[in] idPrenotazione Identificativo univoco UUID della prenotazione da cancellare.
+     * @param[in] idPrenotazione Identificativo univoco della prenotazione da cancellare.
      *
      * @pre idPrenotazione != null && !idPrenotazione.trim().isEmpty() ed esiste in archivio.
      *
-     * @return Esito dell'invio della notifica di cancellazione (FI10.3).
+     * @return Esito dell'invio della notifica di cancellazione.
      *
      * @post La sola prenotazione indicata è rimossa dall'archivio e salvata; eventuali altre occorrenze della stessa serie restano intatte.
-     *       In caso di errore di salvataggio lo stato in memoria viene ripristinato (NF3).
+     *       In caso di errore di salvataggio lo stato in memoria viene ripristinato.
      *
      * @throws ValidazioneException Se idPrenotazione è nullo/vuoto o non corrisponde ad alcuna prenotazione.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
@@ -209,19 +208,19 @@ public class PrenotazioneService {
     }
 
     /**
-     * @brief Cancella l'occorrenza selezionata di una serie ricorrente e tutte le occorrenze successive (UC11, FI3.7).
+     * @brief Cancella l'occorrenza selezionata di una serie ricorrente e tutte le occorrenze successive.
      *
      * Le occorrenze della serie con data strettamente antecedente a quella dell'occorrenza selezionata
      * restano invariate nell'archivio.
      *
-     * @param[in] idPrenotazione Identificativo UUID dell'occorrenza da cui avviare la cancellazione.
+     * @param[in] idPrenotazione Identificativo dell'occorrenza da cui avviare la cancellazione.
      *
-     * @pre Esiste una prenotazione ricorrente ({@code isRicorrente() == true}) con idPrenotazione.
+     * @pre Esiste una prenotazione ricorrente (isRicorrente() == true) con idPrenotazione.
      *
-     * @return Esito dell'invio dell'unica notifica riepilogativa di cancellazione (FI10.3, FI10.4).
+     * @return Esito dell'invio dell'unica notifica riepilogativa di cancellazione.
      *
      * @post Tutte le occorrenze della serie con data >= data dell'occorrenza selezionata sono rimosse e salvate atomicamente;
-     *       in caso di errore di salvataggio le occorrenze sono ripristinate in memoria (NF3).
+     *       in caso di errore di salvataggio le occorrenze sono ripristinate in memoria.
      *
      * @throws ValidazioneException Se la prenotazione non esiste o non appartiene a una serie ricorrente.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
@@ -231,16 +230,16 @@ public class PrenotazioneService {
     }
 
     /**
-     * @brief Cancella tutte le occorrenze appartenenti a una specifica serie ricorrente (UC11, FI3.9).
+     * @brief Cancella tutte le occorrenze appartenenti a una specifica serie ricorrente.
      *
-     * @param[in] idSerie Identificativo univoco UUID della serie ricorrente da eliminare integralmente.
+     * @param[in] idSerie Identificativo univoco della serie ricorrente da eliminare integralmente.
      *
      * @pre idSerie != null && !idSerie.trim().isEmpty() ed esiste almeno una prenotazione con tale idSerie.
      *
-     * @return Esito dell'invio dell'unica notifica riepilogativa di cancellazione (FI10.3, FI10.4).
+     * @return Esito dell'invio dell'unica notifica riepilogativa di cancellazione.
      *
      * @post Tutte le prenotazioni con il dato idSerie sono rimosse dall'archivio e salvate atomicamente;
-     *       in caso di errore di salvataggio lo stato precedente viene ripristinato (NF3).
+     *       in caso di errore di salvataggio lo stato precedente viene ripristinato.
      *
      * @throws ValidazioneException Se idSerie è nullo/vuoto o non corrisponde ad alcuna serie presente in archivio.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
@@ -250,11 +249,11 @@ public class PrenotazioneService {
     }
 
     /**
-     * @brief Richiede il reinvio dell'ultima notifica e-mail non recapitata delegando a {@link NotificaService} (UC14, FI10.10).
+     * @brief Richiede il reinvio dell'ultima notifica e-mail non recapitata delegando a NotificaService.
      *
-     * Espone l'operazione all'interfaccia evitando che i controller dipendano direttamente da {@link NotificaService}.
+     * Espone l'operazione all'interfaccia evitando che i controller dipendano direttamente da NotificaService.
      *
-     * @return Esito del tentativo di reinvio ({@link EsitoInvio}).
+     * @return Esito del tentativo di reinvio.
      *
      * @post Nessun dato dell'archivio viene modificato.
      */
@@ -266,11 +265,11 @@ public class PrenotazioneService {
      * @brief Verifica se una o più prenotazioni candidate si sovrappongono a prenotazioni esistenti nell'archivio.
      *
      * Confronta ciascuna candidata con le prenotazioni presenti in archivio nella medesima data
-     * aventi la stessa aula o lo stesso docente (FI1.3, FI1.4, NF4), escludendo dal confronto
-     * le prenotazioni il cui id appartiene a {@code daEscludere} (usato in fase di modifica, FI2.2).
+     * aventi la stessa aula o lo stesso docente, escludendo dal confronto le prenotazioni
+     * il cui id appartiene a daEscludere (usato in fase di modifica).
      *
      * @param[in] candidate Lista delle prenotazioni candidate da verificare.
-     * @param[in] daEscludere Insieme degli identificativi UUID di prenotazioni esistenti da escludere dal controllo (vuoto in creazione).
+     * @param[in] daEscludere Insieme degli identificativi di prenotazioni esistenti da escludere dal controllo (vuoto in creazione).
      *
      * @pre candidate != null && daEscludere != null
      *

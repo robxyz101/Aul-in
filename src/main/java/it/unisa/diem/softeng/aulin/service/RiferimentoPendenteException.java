@@ -9,9 +9,8 @@ import java.util.List;
 /**
  * @brief Eccezione controllata lanciata quando la cancellazione di un'entità è bloccata da riferimenti esistenti.
  *
- * Impedisce di violare l'integrità referenziale dell'archivio (ED7.1) durante l'eliminazione
- * di docenti, aule, corsi o edifici collegati a prenotazioni o ad aule prenotate
- * (FI7.5, FI7.6, FI8.4, FI8.5, FI9.5, FI9.6, FI12.4).
+ * Impedisce di violare l'integrità referenziale dell'archivio durante l'eliminazione
+ * di docenti, aule o edifici collegati a prenotazioni o ad aule prenotate.
  * Trasporta gli elenchi delle prenotazioni e/o delle aule che impediscono la cancellazione,
  * permettendo all'interfaccia di informare puntualmente l'operatore.
  *

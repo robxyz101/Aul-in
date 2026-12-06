@@ -7,13 +7,13 @@ import it.unisa.diem.softeng.aulin.storage.ArchivioException;
 import java.util.List;
 
 /**
- * @brief Servizio applicativo per la gestione dell'anagrafica opzionale degli edifici (UC4, BF12).
+ * @brief Servizio applicativo per la gestione dell'anagrafica degli edifici.
  *
  * Coordina inserimento, modifica, cancellazione ed elenco degli edifici.
- * Garantisce l'unicità del nome dell'edificio (case-insensitive, FI12.1), la propagazione
- * della modifica del nome a tutte le aule associate (FI12.2) e la gestione della cancellazione:
- * se l'edificio contiene aule con prenotazioni collegate lancia {@link RiferimentoPendenteException},
- * altrimenti elimina l'edificio insieme alle sue aule libere da prenotazioni (FI12.4).
+ * Garantisce l'unicità del nome dell'edificio (case-insensitive), la propagazione
+ * della modifica del nome a tutte le aule associate e la gestione della cancellazione:
+ * se l'edificio contiene aule con prenotazioni collegate lancia RiferimentoPendenteException,
+ * altrimenti elimina l'edificio insieme alle sue aule libere da prenotazioni.
  *
  * @invariant archivio != null
  *
@@ -41,14 +41,14 @@ public class EdificioService {
     /**
      * @brief Registra un nuovo edificio nell'archivio verificandone validità e unicità del nome.
      *
-     * @param[in] nome Nominativo univoca dell'edificio.
+     * @param[in] nome Nome univoco dell'edificio.
      *
      * @pre nome != null && !nome.trim().isEmpty()
-     * @pre Non esiste già un edificio con lo stesso nome (case-insensitive, FI12.1).
+     * @pre Non esiste già un edificio con lo stesso nome (case-insensitive).
      *
-     * @return Istanza di {@link Edificio} creata e salvata nell'archivio.
+     * @return Istanza di Edificio creata e salvata nell'archivio.
      *
-     * @post L'edificio è aggiunto e salvato; in caso di errore di salvataggio lo stato in memoria è ripristinato (NF3).
+     * @post L'edificio è aggiunto e salvato; in caso di errore di salvataggio lo stato in memoria è ripristinato.
      *
      * @throws ValidazioneException Se il nome è non valido o già presente nell'anagrafica edifici.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
@@ -64,10 +64,10 @@ public class EdificioService {
      * @param[in] nuovoNome Nuova denominazione da assegnare all'edificio.
      *
      * @pre Esiste un edificio con nomeOriginale (case-insensitive).
-     * @pre nuovoNome != null && !nuovoNome.trim().isEmpty() e non coincide con il nome di un altro edificio (FI12.1).
+     * @pre nuovoNome != null && !nuovoNome.trim().isEmpty() e non coincide con il nome di un altro edificio.
      *
-     * @post L'edificio e il campo edificio di tutte le aule associate riportano nuovoNome, e l'archivio è salvato (FI12.2);
-     *       in caso di errore lo stato precedente di edifici e aule viene ripristinato (NF3).
+     * @post L'edificio e il campo edificio di tutte le aule associate riportano nuovoNome, e l'archivio è salvato;
+     *       in caso di errore lo stato precedente di edifici e aule viene ripristinato.
      *
      * @throws ValidazioneException Se l'edificio originale non esiste, il nuovo nome non è valido o è duplicato.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
@@ -79,7 +79,7 @@ public class EdificioService {
      * @brief Elimina un edificio e, se prive di prenotazioni, le aule in esso contenute.
      *
      * Se almeno un'aula appartenente all'edificio è referenziata da prenotazioni nell'archivio,
-     * la cancellazione viene bloccata riportando sia le prenotazioni sia le aule coinvolte (FI12.4).
+     * la cancellazione viene bloccata riportando sia le prenotazioni sia le aule coinvolte.
      *
      * @param[in] nome Nome identificativo dell'edificio da eliminare.
      *
@@ -87,7 +87,7 @@ public class EdificioService {
      * @pre Nessuna aula associata all'edificio ha prenotazioni collegate.
      *
      * @post L'edificio e tutte le sue aule (prive di prenotazioni) sono rimossi e l'archivio è salvato;
-     *       in caso di errore lo stato in memoria viene ripristinato (NF3).
+     *       in caso di errore lo stato in memoria viene ripristinato.
      *
      * @throws ValidazioneException Se il nome è nullo/vuoto o non corrisponde ad alcun edificio registrato.
      * @throws RiferimentoPendenteException Se esistono aule dell'edificio con prenotazioni collegate.
@@ -99,7 +99,8 @@ public class EdificioService {
     /**
      * @brief Restituisce l'elenco completo di tutti gli edifici registrati nell'archivio.
      *
-     * @return Lista degli edifici presenti nell'archivio (vuota se l'anagrafica non è utilizzata).
+     * @return Lista degli edifici presenti nell'archivio (vuota se non ve ne sono).
+     *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public List<Edificio> getTuttiEdifici() {

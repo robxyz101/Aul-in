@@ -9,9 +9,9 @@ import java.util.List;
  * @brief Eccezione controllata lanciata quando una prenotazione entra in conflitto con altre.
  *
  * Segnala la violazione del vincolo di assenza di sovrapposizioni temporali per la stessa aula
- * o per lo stesso docente (FI1.3, FI1.4, FI3.4, NF4). Trasporta l'elenco delle prenotazioni
- * già presenti in archivio che risultano in conflitto, così da consentire all'interfaccia
- * di mostrarne i dettagli (data, aula, docente, fascia oraria) all'operatore (FI1.5, FI3.5).
+ * o per lo stesso docente. Trasporta l'elenco delle prenotazioni già presenti in archivio
+ * che risultano in conflitto, così da consentire all'interfaccia di mostrarne i dettagli
+ * (data, aula, docente, fascia oraria) all'operatore.
  *
  * @invariant conflitti != null && !conflitti.isEmpty()
  *

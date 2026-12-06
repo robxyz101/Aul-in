@@ -4,12 +4,12 @@ import it.unisa.diem.softeng.aulin.model.Prenotazione;
 import java.util.List;
 
 /**
- * @brief Realizzazione nulla (Null Object) del contratto {@link NotificaService}.
+ * @brief Realizzazione nulla (Null Object) del contratto NotificaService.
  *
  * Utilizzata quando il servizio di posta elettronica non è disponibile oppure durante
- * i test automatici JUnit (NF19), consentendo a {@link PrenotazioneService} di operare
+ * i test automatici JUnit, consentendo a PrenotazioneService di operare
  * senza controlli condizionali sulla presenza del servizio di notifica (LSP, OCP).
- * Tutte le operazioni non eseguono alcun invio e restituiscono {@link EsitoInvio#NON_ATTIVO}.
+ * Tutte le operazioni non eseguono alcun invio e restituiscono NON_ATTIVO.
  *
  * @see NotificaService
  * @see NotificaMailService
@@ -27,7 +27,7 @@ public class NotificaNullService implements NotificaService {
      *
      * @param[in] prenotazioni Elenco delle prenotazioni confermate (ignorato).
      *
-     * @return Sempre {@link EsitoInvio#NON_ATTIVO}.
+     * @return Sempre NON_ATTIVO.
      */
     @Override
     public EsitoInvio inviaConferma(List<Prenotazione> prenotazioni) {
@@ -39,7 +39,7 @@ public class NotificaNullService implements NotificaService {
      *
      * @param[in] prenotazioni Elenco delle prenotazioni modificate (ignorato).
      *
-     * @return Sempre {@link EsitoInvio#NON_ATTIVO}.
+     * @return Sempre NON_ATTIVO.
      */
     @Override
     public EsitoInvio inviaModifica(List<Prenotazione> prenotazioni) {
@@ -51,7 +51,7 @@ public class NotificaNullService implements NotificaService {
      *
      * @param[in] prenotazioni Elenco delle prenotazioni cancellate (ignorato).
      *
-     * @return Sempre {@link EsitoInvio#NON_ATTIVO}.
+     * @return Sempre NON_ATTIVO.
      */
     @Override
     public EsitoInvio inviaCancellazione(List<Prenotazione> prenotazioni) {
@@ -61,7 +61,7 @@ public class NotificaNullService implements NotificaService {
     /**
      * @brief Non esegue alcun reinvio di notifica.
      *
-     * @return Sempre {@link EsitoInvio#NON_ATTIVO}.
+     * @return Sempre NON_ATTIVO.
      */
     @Override
     public EsitoInvio reinviaNotifica() {

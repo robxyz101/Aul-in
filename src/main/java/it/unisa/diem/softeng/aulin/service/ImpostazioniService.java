@@ -6,16 +6,16 @@ import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
 import java.nio.file.Path;
-import java.util.Set;
+import java.util.List;
 
 /**
- * @brief Servizio applicativo per la gestione delle impostazioni e delle operazioni sull'archivio (UC1, UC15, UC16).
+ * @brief Servizio applicativo per la gestione delle impostazioni e delle operazioni sull'archivio.
  *
  * Gestisce lettura e aggiornamento delle preferenze (stato delle notifiche e-mail e modalità
- * di visualizzazione), verifica se l'archivio è vuoto al primo avvio (FI5.1) e delega
- * ad {@link ArchivioDati} la creazione dei backup (FI13.5) e l'importazione da file esterno (FI5.2, FI5.3).
+ * di visualizzazione), verifica al primo avvio se l'archivio è vuoto o privo delle anagrafiche
+ * minime e delega ad ArchivioDati la creazione dei backup e l'importazione da file esterno.
  * Nel caso di errore durante il salvataggio delle impostazioni, le modifiche restano comunque
- * attive in memoria per la sessione corrente e viene rilanciata {@link ArchivioException} per avvisare l'operatore (UC15 4a).
+ * attive in memoria per la sessione corrente e viene rilanciata ArchivioException per avvisare l'operatore.
  *
  * @invariant archivio != null
  *
@@ -42,7 +42,7 @@ public class ImpostazioniService {
     /**
      * @brief Restituisce le impostazioni applicative correntemente attive.
      *
-     * @return Oggetto {@link Impostazioni} corrente (mai null).
+     * @return Oggetto Impostazioni corrente (mai null).
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
@@ -53,9 +53,9 @@ public class ImpostazioniService {
     /**
      * @brief Verifica se l'archivio è privo di dati anagrafici e di prenotazioni.
      *
-     * Utilizzato all'avvio per stabilire se proporre la configurazione iniziale guidata (UC1, FI5.1).
+     * Utilizzato all'avvio per stabilire se proporre la configurazione iniziale guidata.
      *
-     * @return true se tutte le liste dell'archivio (docenti, aule, edifici, prenotazioni) sono vuote, false altrimenti.
+     * @return true se tutte le liste dell'archivio (edifici, aule, docenti, prenotazioni) sono vuote, false altrimenti.
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
@@ -63,38 +63,38 @@ public class ImpostazioniService {
         return false;
     }
 
-
     /**
-     * @brief Verifica se l'archivio contiene almeno uno edificio, un'aula e un docente.
+     * @brief Restituisce le anagrafiche minime ancora assenti nell'archivio.
      *
-     * Utilizzato per verificare lo stato di minima configurazione dell'archivio (UC1, FI5.1).
+     * Utilizzato per mostrare all'operatore gli elementi che mancano per completare
+     * la configurazione iniziale (almeno un edificio, un'aula e un docente).
      *
-     * @return true se tutte le liste dell'archivio (docenti, aule, edifici) hanno almeno un record, false altrimenti.
+     * @return Lista delle anagrafiche mancanti (vuota se sono presenti tutte).
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
-    public boolean isConfigurazioneMinimaCompleta(){
-        return  false;
-    }
-
-    /**
-     * @brief Restituisce le anagrafice che sono completamente assenti nell'archivio
-     *
-     * Utilizzato per aggiornare e visualizare all'utente i elementi mancanti per uscire dallo stato di Configurazione (UC1, FI5.1).
-     *
-     * @return Ritorna un set con le stringe delle anagrafica mancanti, se sono presenti tutte, restituisce Set vuoto
-     *
-     * @post Lo stato interno dell'archivio non viene modificato.
-     */
-    public Set<String> getAnagraficeMancanti(){
+    public List<String> getAnagraficheMancanti() {
         return null;
     }
 
     /**
-     * @brief Attiva o disattiva l'invio delle notifiche mail ai docenti con effetto immediato (FI10.8, UC15).
+     * @brief Verifica se l'archivio contiene almeno un edificio, un'aula e un docente.
+     *
+     * Utilizzato per stabilire se la configurazione minima dell'archivio è completa.
+     *
+     * @return true se edifici, aule e docenti contengono almeno un elemento ciascuno, false altrimenti.
+     *
+     * @post Lo stato interno dell'archivio non viene modificato.
+     */
+    public boolean isConfigurazioneMinimaCompleta() {
+        return false;
+    }
+
+    /**
+     * @brief Attiva o disattiva l'invio delle notifiche mail ai docenti con effetto immediato.
      *
      * Se il salvataggio su file fallisce, l'impostazione resta comunque attiva in memoria
-     * per la sessione corrente e viene rilanciata {@link ArchivioException} (UC15 4a).
+     * per la sessione corrente e viene rilanciata ArchivioException.
      *
      * @param[in] attive true per attivare le notifiche e-mail, false per disattivarle.
      *
@@ -106,10 +106,10 @@ public class ImpostazioniService {
     }
 
     /**
-     * @brief Aggiorna la modalità di visualizzazione grafica dell'interfaccia (IU5.1-IU5.3, UC15).
+     * @brief Aggiorna la modalità di visualizzazione grafica dell'interfaccia.
      *
      * Se il salvataggio su file fallisce, la modalità scelta resta attiva in memoria
-     * per la sessione corrente e viene rilanciata {@link ArchivioException} (UC15 4a).
+     * per la sessione corrente e viene rilanciata ArchivioException.
      *
      * @param[in] modalita Nuova modalità di visualizzazione (NORMALE, HIGH_CONTRAST o EYE_REST).
      *
@@ -124,7 +124,7 @@ public class ImpostazioniService {
     }
 
     /**
-     * @brief Esporta una copia di backup dell'archivio corrente nel percorso specificato (FI13.5).
+     * @brief Esporta una copia di backup dell'archivio corrente nel percorso specificato.
      *
      * @param[in] percorso Percorso del file di destinazione del backup.
      *
@@ -139,14 +139,14 @@ public class ImpostazioniService {
     }
 
     /**
-     * @brief Importa e valida un archivio da file esterno sostituendo quello corrente (UC16, FI5.2, FI5.3).
+     * @brief Importa e valida un archivio da file esterno sostituendo quello corrente.
      *
      * @param[in] percorso Percorso del file archivio da importare.
      *
      * @pre percorso != null
      *
      * @post Se il file è valido, sostituisce atomicamente l'archivio corrente;
-     *       in caso di errore l'archivio precedente resta invariato (FI5.3, NF3).
+     *       in caso di errore l'archivio precedente resta invariato.
      *
      * @throws ValidazioneException Se percorso è null.
      * @throws ArchivioException Se il file non esiste, è illeggibile, danneggiato o semanticamente non valido.

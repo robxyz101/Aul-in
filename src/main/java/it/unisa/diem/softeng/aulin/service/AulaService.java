@@ -8,12 +8,12 @@ import it.unisa.diem.softeng.aulin.storage.ArchivioException;
 import java.util.List;
 
 /**
- * @brief Servizio applicativo per la gestione dell'anagrafica delle aule (UC3, BF09).
+ * @brief Servizio applicativo per la gestione dell'anagrafica delle aule.
  *
  * Gestisce inserimento, modifica, cancellazione ed elenco delle aule didattiche,
- * garantendo l'unicità del codice (case-insensitive, FI9.2), la coerenza con l'anagrafica
- * edifici quando attiva (FI9.1, BF12), il blocco della cancellazione se esistono prenotazioni
- * collegate (FI9.5, FI9.6) e la persistenza atomica con ripristino in caso di errore (FI13.1, NF3).
+ * garantendo l'unicità del codice (case-insensitive), l'appartenenza di ogni aula
+ * a un edificio registrato, il blocco della cancellazione se esistono prenotazioni
+ * collegate e la persistenza atomica con ripristino in caso di errore.
  *
  * @invariant archivio != null
  *
@@ -22,7 +22,7 @@ import java.util.List;
  * @see ArchivioDati
  * @see RiferimentoPendenteException
  */
-public class    AulaService {
+public class AulaService {
     private final ArchivioDati archivio;
 
     /**
@@ -41,23 +41,19 @@ public class    AulaService {
     /**
      * @brief Registra una nuova aula nell'archivio dopo aver verificato validità, unicità del codice ed edificio.
      *
-     * Se l'anagrafica degli edifici contiene almeno un elemento, verifica che {@code edificio}
-     * coincida (senza distinzione tra maiuscole e minuscole) con un edificio registrato;
-     * se l'anagrafica edifici è vuota, accetta qualsiasi denominazione non vuota (FI9.1, BF12).
-     *
      * @param[in] codice Codice identificativo univoco dell'aula.
      * @param[in] nome Denominazione descrittiva dell'aula.
-     * @param[in] edificio Edificio in cui si trova l'aula.
+     * @param[in] edificio Edificio registrato in cui si trova l'aula.
      * @param[in] piano Piano o livello dell'edificio.
      * @param[in] capienza Numero massimo di posti disponibili (> 0).
      *
-     * @pre Tutti i parametri rispettano le invarianti di {@link Aula}.
-     * @pre Non esiste già un'aula con lo stesso codice (case-insensitive, FI9.2).
-     * @pre Se l'anagrafica edifici non è vuota, edificio corrisponde a un edificio registrato.
+     * @pre Tutti i parametri rispettano le invarianti di Aula.
+     * @pre Non esiste già un'aula con lo stesso codice (case-insensitive).
+     * @pre edificio != null ed è registrato nell'anagrafica degli edifici.
      *
-     * @return Istanza di {@link Aula} creata e salvata nell'archivio.
+     * @return Istanza di Aula creata e salvata nell'archivio.
      *
-     * @post La nuova aula è aggiunta e l'archivio è salvato; in caso di errore lo stato in memoria è ripristinato (NF3).
+     * @post La nuova aula è aggiunta e l'archivio è salvato; in caso di errore lo stato in memoria è ripristinato.
      *
      * @throws ValidazioneException Se i dati non sono validi, il codice è duplicato o l'edificio non è registrato.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
@@ -78,11 +74,11 @@ public class    AulaService {
      * @param[in] capienza Nuova capienza massima (> 0).
      *
      * @pre Esiste un'aula identificata da codiceOriginale (case-insensitive).
-     * @pre Il nuovo codice non appartiene già a un'altra aula (FI9.2).
-     * @pre Se l'anagrafica edifici non è vuota, edificio corrisponde a un edificio registrato (FI9.1).
+     * @pre Il nuovo codice non appartiene già a un'altra aula.
+     * @pre edificio != null ed è registrato nell'anagrafica degli edifici.
      *
-     * @post L'aula è aggiornata (riflettendosi sulle prenotazioni collegate, FI9.4) e l'archivio è salvato;
-     *       in caso di errore lo stato precedente viene ripristinato (NF3).
+     * @post L'aula è aggiornata (riflettendosi sulle prenotazioni collegate) e l'archivio è salvato;
+     *       in caso di errore lo stato precedente viene ripristinato.
      *
      * @throws ValidazioneException Se l'aula originale non esiste, i dati non sono validi, il codice è duplicato o l'edificio non è registrato.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
@@ -97,13 +93,13 @@ public class    AulaService {
      * @param[in] codice Codice identificativo dell'aula da eliminare.
      *
      * @pre Esiste un'aula nell'archivio con il codice specificato (case-insensitive).
-     * @pre Nessuna prenotazione nell'archivio fa riferimento all'aula (FI9.5).
+     * @pre Nessuna prenotazione nell'archivio fa riferimento all'aula.
      *
      * @post L'aula è rimossa dall'archivio e la modifica è salvata;
-     *       in caso di errore lo stato in memoria viene ripristinato (NF3).
+     *       in caso di errore lo stato in memoria viene ripristinato.
      *
      * @throws ValidazioneException Se il codice è nullo/vuoto o non corrisponde ad alcuna aula registrata.
-     * @throws RiferimentoPendenteException Se esistono prenotazioni associate all'aula (FI9.6).
+     * @throws RiferimentoPendenteException Se esistono prenotazioni associate all'aula.
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public void eliminaAula(String codice) throws RiferimentoPendenteException, ArchivioException {

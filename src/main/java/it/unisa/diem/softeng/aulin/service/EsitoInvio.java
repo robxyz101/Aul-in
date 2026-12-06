@@ -4,7 +4,7 @@ package it.unisa.diem.softeng.aulin.service;
  * @brief Esito dell'operazione di invio di una notifica mail al docente.
  *
  * Permette ai servizi applicativi di comunicare all'interfaccia utente il risultato
- * della notifica senza annullare l'operazione principale sulla prenotazione (FI10.5, IS2).
+ * della notifica senza annullare l'operazione principale sulla prenotazione.
  */
 public enum EsitoInvio {
     /** La notifica mail è stata inviata con successo al server SMTP. */

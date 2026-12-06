@@ -14,8 +14,8 @@ import java.util.Optional;
  * @brief Servizio applicativo di sola lettura per ricerche, disponibilità aule, filtri e viste per periodo.
  *
  * Raggruppa tutte le interrogazioni sull'archivio senza mai alterarne lo stato:
- * ricerche sulle anagrafiche (UC6), individuazione delle aule libere e proposta dell'aula ottimale (UC7),
- * filtri combinati sulle prenotazioni (UC12) e consultazione per periodo a supporto della dashboard (UC13).
+ * ricerche sulle anagrafiche, individuazione delle aule libere e proposta dell'aula ottimale,
+ * filtri combinati sulle prenotazioni e consultazione per periodo a supporto della dashboard.
  *
  * @invariant archivio != null
  *
@@ -41,9 +41,9 @@ public class RicercaService {
     }
 
     /**
-     * @brief Cerca i docenti per cognome (anche corrispondenza parziale) o per e-mail (FI7.8, FI7.9).
+     * @brief Cerca i docenti per cognome (anche corrispondenza parziale) o per e-mail.
      *
-     * Il confronto è case-insensitive. Se {@code query} è nulla o vuota restituisce
+     * Il confronto è case-insensitive. Se query è nulla o vuota restituisce
      * tutti i docenti registrati ordinati per cognome e nome.
      *
      * @param[in] query Testo di ricerca per cognome o indirizzo e-mail (facoltativo).
@@ -57,13 +57,13 @@ public class RicercaService {
     }
 
     /**
-     * @brief Cerca le aule combinando criteri facoltativi su nome, codice e capienza minima (FI6.1-FI6.3, FI9.7).
+     * @brief Cerca le aule per nome o codice e per capienza minima.
      *
-     * Il confronto su nome (anche parziale) e codice è case-insensitive.
+     * Il testo di ricerca viene confrontato, anche parzialmente e senza distinzione tra
+     * maiuscole e minuscole, sia con il nome sia con il codice dell'aula.
      * I parametri nulli o vuoti vengono ignorati; senza criteri restituisce tutte le aule registrate.
      *
-     * @param[in] nome Nome o parte del nome dell'aula da cercare (facoltativo, può essere null).
-     * @param[in] codice Codice o parte del codice dell'aula da cercare (facoltativo, può essere null).
+     * @param[in] query Testo da cercare nel nome o nel codice dell'aula (facoltativo, può essere null).
      * @param[in] capienzaMinima Soglia minima di posti richiesti (facoltativo, può essere null).
      *
      * @pre capienzaMinima == null || capienzaMinima > 0
@@ -78,19 +78,17 @@ public class RicercaService {
         return null;
     }
 
-
     /**
-     * @brief Individua tutte le aule libere in una specifica data e fascia oraria che rispettano i filtri opzionali (UC7, FI6.4, FI6.6).
+     * @brief Individua tutte le aule libere in una specifica data e fascia oraria che rispettano i filtri facoltativi.
      *
      * Un'aula è considerata libera se nessuna prenotazione nell'archivio per quella data
-     * ha un intervallo orario sovrapposto a {@code [inizio, fine)} (NF4).
+     * ha un intervallo orario sovrapposto a [inizio, fine).
      *
      * @param[in] data Giorno richiesto per l'occupazione.
      * @param[in] inizio Orario di inizio della fascia richiesta.
      * @param[in] fine Orario di fine della fascia richiesta.
      * @param[in] capienzaMin Capienza minima richiesta (facoltativo, può essere null).
      * @param[in] edificio Nome dell'edificio su cui filtrare (facoltativo, può essere null).
-     * @param[in] piano Piano dell'edificio su cui filtrare (facoltativo, può essere null).
      *
      * @pre data != null && inizio != null && fine != null && fine.isAfter(inizio)
      * @pre capienzaMin == null || capienzaMin > 0
@@ -102,12 +100,12 @@ public class RicercaService {
      * @throws ValidazioneException Se data/orari sono nulli, fine non è successiva a inizio o capienzaMin <= 0.
      */
     public List<Aula> trovaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine,
-                                           Integer capienzaMin, String edificio, String piano) {
+                                           Integer capienzaMin, String edificio) {
         return null;
     }
 
     /**
-     * @brief Propone l'aula libera più adatta in base alla capienza minima sufficiente e al codice alfabetico (UC7, FI6.7, FI6.8).
+     * @brief Propone l'aula libera più adatta in base alla capienza minima sufficiente e al codice alfabetico.
      *
      * Tra tutte le aule libere che soddisfano i criteri indicati, seleziona quella con
      * la capienza minima sufficiente (minimizzando i posti inutilizzati) e, a parità di capienza,
@@ -116,26 +114,25 @@ public class RicercaService {
      * @param[in] data Giorno richiesto.
      * @param[in] inizio Orario di inizio della fascia richiesta.
      * @param[in] fine Orario di fine della fascia richiesta.
-     * @param[in] capienzaRichiesta Capienza minima desiderata (facoltativo, può essere null).
-     * @param[in] edificio Filtro opzionale sull'edificio (può essere null).
-     * @param[in] piano Filtro opzionale sul piano (può essere null).
+     * @param[in] capienzaRichiesta Numero di posti necessari.
+     * @param[in] edificio Filtro facoltativo sull'edificio (può essere null).
      *
      * @pre data != null && inizio != null && fine != null && fine.isAfter(inizio)
-     * @pre capienzaRichiesta == null || capienzaRichiesta > 0
+     * @pre capienzaRichiesta > 0
      *
-     * @return {@link Optional} contenente l'aula ottimale se disponibile, oppure {@link Optional#empty()} se non esistono aule libere.
+     * @return Optional contenente l'aula ottimale se disponibile, oppure Optional vuoto se non esistono aule libere adatte.
      *
      * @post Nessun dato dell'archivio viene modificato.
      *
      * @throws ValidazioneException Se data/orari non sono validi o capienzaRichiesta <= 0.
      */
     public Optional<Aula> proponiAulaOttimale(LocalDate data, LocalTime inizio, LocalTime fine,
-                                              Integer capienzaRichiesta, String edificio, String piano) {
+                                              int capienzaRichiesta, String edificio) {
         return Optional.empty();
     }
 
     /**
-     * @brief Restituisce le prenotazioni che occupano una specifica aula nella data e fascia oraria indicate (FI6.5, UC7 2a).
+     * @brief Restituisce le prenotazioni che occupano una specifica aula nella data e fascia oraria indicate.
      *
      * Se la lista restituita è vuota l'aula è libera nella fascia specificata; altrimenti
      * l'interfaccia può mostrare all'operatore le prenotazioni che la occupano.
@@ -160,10 +157,10 @@ public class RicercaService {
     }
 
     /**
-     * @brief Filtra le prenotazioni dell'archivio combinando aula, docente e intervallo di date (UC12, FI4.1-FI4.6).
+     * @brief Filtra le prenotazioni dell'archivio combinando aula, docente e intervallo di date.
      *
      * Tutti i parametri di filtro sono facoltativi (se nulli o vuoti non restringono il risultato).
-     * Le prenotazioni restituite sono sempre ordinate cronologicamente per data e ora di inizio (FI4.1).
+     * Le prenotazioni restituite sono sempre ordinate cronologicamente per data e ora di inizio.
      *
      * @param[in] codiceAula Codice dell'aula su cui filtrare (facoltativo, può essere null).
      * @param[in] emailDocente E-mail del docente su cui filtrare (facoltativo, può essere null).
@@ -184,14 +181,14 @@ public class RicercaService {
     }
 
     /**
-     * @brief Restituisce le prenotazioni comprese in un periodo con filtri opzionali per aula ed edificio (UC13, BF11).
+     * @brief Restituisce le prenotazioni comprese in un periodo con filtri facoltativi per aula ed edificio.
      *
      * Utilizzato dalla dashboard per costruire le viste giornaliera, settimanale, mensile e annuale.
      *
      * @param[in] daData Data di inizio del periodo (inclusa).
      * @param[in] aData Data di fine del periodo (inclusa).
-     * @param[in] codiceAula Filtro opzionale sul codice dell'aula (può essere null).
-     * @param[in] edificio Filtro opzionale sul nome dell'edificio (può essere null).
+     * @param[in] codiceAula Filtro facoltativo sul codice dell'aula (può essere null).
+     * @param[in] edificio Filtro facoltativo sul nome dell'edificio (può essere null).
      *
      * @pre daData != null && aData != null && !aData.isBefore(daData)
      *
