@@ -8,7 +8,7 @@ import java.util.function.Consumer;
  *
  * Esegue le operazioni potenzialmente lente (salvataggio su archivio e invio di notifiche SMTP)
  * su un thread in background, consegnando poi il risultato o l'eccezione sul JavaFX Application Thread
- * così da non bloccare mai l'interfaccia utente (NF9).
+ * così da non bloccare mai l'interfaccia utente.
  *
  * @see PrenotazioniController
  */

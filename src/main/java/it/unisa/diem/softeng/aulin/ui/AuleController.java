@@ -9,9 +9,9 @@ import javafx.fxml.FXML;
 /**
  * @brief Controller della sezione Aule e della relativa maschera di inserimento/modifica.
  *
- * Gestisce la visualizzazione tabellare, la ricerca per nome, codice o capienza minima (UC5),
- * e le operazioni CRUD sulle aule (UC3), verificando la presenza di almeno un edificio
- * registrato prima dell'inserimento (UC3 1a).
+ * Gestisce la visualizzazione tabellare, la ricerca per nome, codice o capienza minima ,
+ * e le operazioni CRUD sulle aule, verificando la presenza di almeno un edificio
+ * registrato prima dell'inserimento.
  *
  * @invariant aulaService != null && edificioService != null && ricercaService != null && dialoghi != null
  *
@@ -69,7 +69,7 @@ public class AuleController {
     }
 
     /**
-     * @brief Filtra l'elenco delle aule secondo i criteri di ricerca inseriti (UC5).
+     * @brief Filtra l'elenco delle aule secondo i criteri di ricerca inseriti.
      *
      * Interroga @ref RicercaService per testo (nome o codice) e capienza minima;
      * segnala eventuali valori non validi o l'assenza di risultati.
@@ -82,9 +82,9 @@ public class AuleController {
     }
 
     /**
-     * @brief Avvia l'inserimento di una nuova aula (UC3).
+     * @brief Avvia l'inserimento di una nuova aula.
      *
-     * Verifica tramite @ref EdificioService che esista almeno un edificio registrato (UC3 1a);
+     * Verifica tramite @ref EdificioService che esista almeno un edificio registrato;
      * in caso affermativo apre la maschera vuota con @ref apriMaschera().
      *
      * @post La maschera di inserimento è aperta, oppure viene mostrato l'avviso di edifici mancanti.
@@ -95,7 +95,7 @@ public class AuleController {
     }
 
     /**
-     * @brief Avvia la modifica dell'aula correntemente selezionata in tabella (UC3).
+     * @brief Avvia la modifica dell'aula correntemente selezionata in tabella.
      *
      * Delega a @ref apriMaschera(Aula) l'apertura della maschera precompilata.
      *
@@ -107,9 +107,9 @@ public class AuleController {
     }
 
     /**
-     * @brief Elimina l'aula selezionata previa conferma esplicita dell'operatore (UC3, IU2.3).
+     * @brief Elimina l'aula selezionata previa conferma esplicita dell'operatore.
      *
-     * Invoca @c aulaService.eliminaAula(...) tramite @ref Esecutore; in caso di prenotazioni
+     * Invoca @c aulaService.eliminaAula(...) tramite @ref EsecutoreInBackground; in caso di prenotazioni
      * collegate mostra l'elenco dei riferimenti pendenti tramite @ref GestoreErrori.
      *
      * @post Se confermata e priva di prenotazioni collegate, l'aula è rimossa e la tabella aggiornata.
@@ -123,7 +123,7 @@ public class AuleController {
      * @brief Apre la maschera modale vuota per inserire una nuova aula.
      *
      * Popola il selettore degli edifici da @ref EdificioService e collega il salvataggio
-     * a @c aulaService.aggiungiAula(...) tramite @ref Esecutore.
+     * a @c aulaService.aggiungiAula(...) tramite @ref EsecutoreInBackground.
      *
      * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in errore resta aperta.
      */

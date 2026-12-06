@@ -8,10 +8,10 @@ import javafx.stage.Window;
 /**
  * @brief Gestore centralizzato delle finestre di dialogo e delle maschere modali.
  *
- * Offre un punto unico per conferme di cancellazione (IU2.3), messaggi informativi e di errore
- * (IU2.2), scelte multiple sulle serie ricorrenti (UC9, UC10), proposta di reinvio notifiche
- * (FI9.10) e apertura delle maschere modali, applicando sempre la modalità di visualizzazione
- * corrente tramite @ref GestoreTema (IU5.1–IU5.3, NF12).
+ * Offre un punto unico per conferme di cancellazione, messaggi informativi e di errore,
+ * scelte multiple sulle serie ricorrenti, proposta di reinvio notifiche
+ * e apertura delle maschere modali, applicando sempre la modalità di visualizzazione
+ * corrente tramite @ref GestoreTema.
  *
  * @invariant gestoreTema != null && proprietario != null
  * @see GestoreTema
@@ -36,7 +36,7 @@ public class Dialoghi {
     }
 
     /**
-     * @brief Mostra una finestra di conferma modale e attende la risposta dell'operatore (IU2.3).
+     * @brief Mostra una finestra di conferma modale e attende la risposta dell'operatore.
      *
      * @param[in] messaggio Testo della richiesta di conferma.
      * 
@@ -51,7 +51,7 @@ public class Dialoghi {
     }
 
     /**
-     * @brief Mostra un messaggio informativo di esito all'operatore (IU2.2).
+     * @brief Mostra un messaggio informativo di esito all'operatore.
      *
      * @param[in] titolo Titolo della finestra di dialogo.
      * @param[in] messaggio Testo informativo da mostrare.
@@ -81,7 +81,7 @@ public class Dialoghi {
     }
 
     /**
-     * @brief Segnala il mancato invio di una notifica e-mail e propone all'operatore di ritentare (FI9.10).
+     * @brief Segnala il mancato invio di una notifica e-mail e propone all'operatore di ritentare.
      *
      * @param[in] messaggio Descrizione dell'avviso di mancato invio.
      * 
@@ -96,7 +96,7 @@ public class Dialoghi {
     }
 
     /**
-     * @brief Chiede all'operatore di selezionare una tra più opzioni esplicite (UC9, UC10 2a).
+     * @brief Chiede all'operatore di selezionare una tra più opzioni esplicite.
      *
      * Utilizzato per scegliere la portata di una modifica o cancellazione su una serie
      * ricorrente (es. singola occorrenza, occorrenze future, intera serie).

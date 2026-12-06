@@ -5,12 +5,11 @@ import it.unisa.diem.softeng.aulin.service.RicercaService;
 import javafx.fxml.FXML;
 
 /**
- * @brief Controller della sezione opzionale Dashboard di controllo (UC12, BF10).
+ * @brief Controller della sezione opzionale Dashboard di controllo.
  *
  * Presenta lo stato di occupazione delle aule ("Libera" / "Occupata") nelle quattro
  * viste @ref Periodo (giornaliera, settimanale, mensile, annuale), consente di filtrare
- * per aula o edificio e permette di consultare il dettaglio di una prenotazione in modale
- * (FI10.1–FI10.6, IU4.1).
+ * per aula o edificio e permette di consultare il dettaglio di una prenotazione in modale.
  *
  * @invariant ricercaService != null && dialoghi != null
  *
@@ -41,7 +40,7 @@ public class DashboardController {
      * @brief Inizializza la dashboard alla prima invocazione da parte di @c FXMLLoader.
      *
      * Popola i selettori di vista (@ref Periodo), data, aula ed edificio e visualizza
-     * la vista giornaliera del giorno corrente (UC12).
+     * la vista giornaliera del giorno corrente.
      *
      * @post La vista giornaliera della data odierna è renderizzata con gli stati delle aule.
      */
@@ -51,7 +50,7 @@ public class DashboardController {
     }
 
     /**
-     * @brief Commuta la rappresentazione della dashboard sul periodo specificato (IU4.1).
+     * @brief Commuta la rappresentazione della dashboard sul periodo specificato.
      *
      * Calcola gli estremi dell'intervallo contenente la data selezionata, interroga
      * @c ricercaService.getPrenotazioniPerPeriodo(...) e ricostruisce la vista richiesta
@@ -61,14 +60,14 @@ public class DashboardController {
      *
      * @pre periodo != null
      *
-     * @post La dashboard mostra i dati del periodo richiesto; se vuoto segnala tutte le aule libere (UC12 3a).
+     * @post La dashboard mostra i dati del periodo richiesto; se vuoto segnala tutte le aule libere.
      */
     public void cambiaVista(Periodo periodo) {
 
     }
 
     /**
-     * @brief Riapplica i filtri correnti (aula, edificio e data di riferimento) alla vista attiva (UC12).
+     * @brief Riapplica i filtri correnti (aula, edificio e data di riferimento) alla vista attiva.
      *
      * @post La vista corrente è aggiornata in base ai filtri selezionati dall'operatore.
      */
@@ -78,7 +77,7 @@ public class DashboardController {
     }
 
     /**
-     * @brief Apre una finestra modale con il dettaglio completo della prenotazione selezionata (FI10.6).
+     * @brief Apre una finestra modale con il dettaglio completo della prenotazione selezionata.
      *
      * Carica la vista di dettaglio e la visualizza tramite @ref Dialoghi#apriMaschera(javafx.scene.Parent, String)
      * con il tema corrente applicato.

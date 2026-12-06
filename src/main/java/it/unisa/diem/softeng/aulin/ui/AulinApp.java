@@ -7,9 +7,9 @@ import javafx.stage.Stage;
  * @brief Classe principale JavaFX responsabile dell'avvio e della composizione della GUI.
  *
  * Riceve i servizi applicativi da @c Main tramite i metodi statici di avvio,
- * inizializza @ref GestoreTema con la modalità salvata (IU5.3) e @ref Dialoghi,
+ * inizializza @ref GestoreTema con la modalità salvata e @ref Dialoghi,
  * configura la controller factory e apre la finestra principale. In caso di archivio
- * illeggibile all'avvio mostra unicamente la finestra di errore (FI12.4, UC1 1b).
+ * illeggibile all'avvio mostra unicamente la finestra di errore.
  *
  * @see Servizi
  *
@@ -44,7 +44,7 @@ public class AulinApp extends Application {
      *
      * Utilizzato da @c Main quando @c ArchivioFile.carica() lancia @c ArchivioException:
      * mostra il messaggio di errore in una finestra di dialogo JavaFX e termina
-     * senza scrivere sul file di archivio (FI12.4, UC1 1b).
+     * senza scrivere sul file di archivio.
      *
      * @param[in] messaggio Descrizione dell'errore di caricamento da mostrare all'operatore.
      *
