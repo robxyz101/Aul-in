@@ -146,7 +146,7 @@ public interface ArchivioDati {
      *
      * @return Lista non modificabile delle occorrenze della serie (vuota se la serie non esiste).
      *
-     * @pre idSerie != null && !idSerie.isBlank()
+     * @pre idSerie != null && !idSerie.trim().isEmpty()
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
@@ -185,7 +185,7 @@ public interface ArchivioDati {
     /**
      * @brief Persiste in modo atomico lo stato delle impostazioni correnti.
      *
-     * @post Le impostazioni salvate riflette integralmente lo stato corrente in memoria.
+     * @post Le impostazioni salvate riflettono integralmente lo stato corrente in memoria.
      *       In caso di errore l'archivio persistente precedente resta integro e invariato.
      *
      * @throws ArchivioException Se si verifica un errore durante la scrittura o la sostituzione del file.

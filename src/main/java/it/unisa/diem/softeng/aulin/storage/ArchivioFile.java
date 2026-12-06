@@ -1,12 +1,13 @@
 package it.unisa.diem.softeng.aulin.storage;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import it.unisa.diem.softeng.aulin.model.*;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.*;
 
 /**
- * @brief Realizzazione su file locale del contratto @ref ArchivioDati.
+ * @brief Realizzazione su file locale del contratto ArchivioDati.
  *
  * Mantiene l'archivio in memoria affiancando alla lista piatta delle prenotazioni
  * tre indici interni (per data tramite @c TreeMap, per serie tramite @c HashMap e per id tramite @c HashMap)
@@ -36,37 +37,64 @@ public class ArchivioFile implements ArchivioDati {
     private final NavigableMap<LocalDate, List<Prenotazione>> prenotazioniPerData = new TreeMap<>();
     private final Map<String, List<Prenotazione>> prenotazioniPerSerie = new HashMap<>();
     private final Map<String, Prenotazione> prenotazioniPerId = new HashMap<>();
-    ;
 
     /**
-     * @brief Inizializza un'istanza di ArchivioFile associata al percorso e agli indici specificati.
+     * @brief Inizializza un'istanza di ArchivioFile associata ai percorsi specificati.
      *
-     * Non esegue operazioni di I/O: lo stato delle collezioni resta vuoto finché non viene invocato @ref carica().
+     * Non esegue operazioni di I/O: lo stato delle collezioni resta vuoto finché non viene invocato carica().
      *
      * @param[in] percorsoFile Percorso del file di archivio su disco.
-     * @param[in] percorsoImpostazioni Percorso del file di archivio delel impostazioni su disco.
+     * @param[in] percorsoImpostazioni Percorso del file delle impostazioni su disco.
      *
      * @pre percorsoFile != null && percorsoImpostazioni != null
      *
-     * @post L'istanza è associata a @c percorsoFile ed @c percorsoImpostazioni e agli indici interni forniti, pronta per il caricamento.
+     * @post L'istanza è associata a @c percorsoFile e @c percorsoImpostazioni, pronta per il caricamento.
      */
     public ArchivioFile(Path percorsoFile, Path percorsoImpostazioni) {
         this.percorsoFile = percorsoFile;
         this.percorsoImpostazioni = percorsoImpostazioni;
     }
 
-
-    /*private void scriviAtomico(Path destinazione, String contenuto) throws ArchivioException {
-
+    /**
+     * @brief Scrive il contenuto nel file di destinazione in modo atomico.
+     *
+     * Scrive prima su un file temporaneo nella stessa cartella e poi lo sostituisce alla destinazione
+     * con un'unica operazione, così che dopo una chiusura anomala il file precedente resti integro.
+     *
+     * @param[in] destinazione Percorso del file da scrivere.
+     * @param[in] contenuto Testo da salvare nel file.
+     *
+     * @pre destinazione != null && contenuto != null
+     *
+     * @post Il file di destinazione contiene esattamente contenuto; in caso di errore resta invariato.
+     *
+     * @throws ArchivioException Se la scrittura del file temporaneo o la sua sostituzione falliscono.
+     */
+    private void scriviAtomico(Path destinazione, String contenuto) throws ArchivioException {
     }
 
-    private void ricostruisciRiferimenti() throws ArchivioException {
-
+    /**
+     * @brief Ricostruisce i riferimenti tra le entità a partire dalle chiavi lette dal file.
+     *
+     * Risolve prima l'edificio di ogni aula e poi l'aula e il docente di ogni prenotazione.
+     * Un riferimento non risolvibile rende il file non valido.
+     *
+     * @param[in] radice Nodo radice del documento JSON letto dal file di archivio.
+     *
+     * @pre radice != null e docenti ed edifici sono già stati letti.
+     *
+     * @post Aule e prenotazioni in memoria fanno riferimento alle istanze di edifici, aule e docenti dell'archivio.
+     */
+    private void ricostruisciRiferimenti(JsonNode radice) {
     }
 
+    /**
+     * @brief Allinea gli indici interni alla lista corrente delle prenotazioni.
+     *
+     * @post prenotazioniPerData, prenotazioniPerSerie e prenotazioniPerId contengono esattamente le prenotazioni in memoria.
+     */
     private void ricostruisciIndici() {
-
-    }*/
+    }
 
     // --- Metodi pubblici di ArchivioDati (@Override) ---
 
@@ -163,7 +191,7 @@ public class ArchivioFile implements ArchivioDati {
     /**
      * @brief Sostituisce l'intero elenco delle prenotazioni in memoria e ricostruisce gli indici interni.
      *
-     * Invoca @ref ricostruisciIndici() per riallineare @c prenotazioniPerData, @c prenotazioniPerSerie
+     * Invoca ricostruisciIndici() per riallineare @c prenotazioniPerData, @c prenotazioniPerSerie
      * e @c prenotazioniPerId.
      *
      * @param[in] prenotazioni Nuova lista completa delle prenotazioni.
@@ -219,6 +247,7 @@ public class ArchivioFile implements ArchivioDati {
      * @param[in] a Data di fine dell'intervallo (inclusa).
      *
      * @return Lista non modificabile delle prenotazioni nel periodo, ordinate almeno per data crescente.
+     *
      * @pre da != null && a != null && !a.isBefore(da)
      *
      * @post Lo stato interno dell'archivio non viene modificato.
@@ -235,7 +264,7 @@ public class ArchivioFile implements ArchivioDati {
      *
      * @return Lista non modificabile delle occorrenze della serie (vuota se la serie non esiste).
      *
-     * @pre idSerie != null && !idSerie.isBlank()
+     * @pre idSerie != null && !idSerie.trim().isEmpty()
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
@@ -263,7 +292,7 @@ public class ArchivioFile implements ArchivioDati {
      *
      * @pre impostazioni != null
      *
-     * @post @ref getImpostazioni() restituisce le nuove impostazioni.
+     * @post getImpostazioni() restituisce le nuove impostazioni.
      */
     @Override
     public void setImpostazioni(Impostazioni impostazioni) {
@@ -273,7 +302,7 @@ public class ArchivioFile implements ArchivioDati {
     /**
      * @brief Serializza e persiste in modo atomico l'intero stato corrente su @c percorsoFile.
      *
-     * Delega la scrittura sicura a @ref scriviAtomico(Path, String).
+     * Delega la scrittura sicura a scriviAtomico(Path, String).
      *
      * @post Il file @c percorsoFile riflette integralmente lo stato corrente in memoria.
      *       In caso di errore il file precedente resta integro e invariato.
@@ -286,11 +315,11 @@ public class ArchivioFile implements ArchivioDati {
     }
 
     /**
-     * @brief Serializza e persiste in modo atomico l'intero stato corrente su @c percorsoImpostazioni.
+     * @brief Serializza e persiste in modo atomico le impostazioni correnti su @c percorsoImpostazioni.
      *
-     * Delega la scrittura sicura a @ref scriviAtomico(Path, String).
+     * Delega la scrittura sicura a scriviAtomico(Path, String).
      *
-     * @post Il file @c percorsoImpostazioni riflette integralmente lo stato corrente in memoria.
+     * @post Il file @c percorsoImpostazioni riflette integralmente le impostazioni correnti in memoria.
      *       In caso di errore il file precedente resta integro e invariato.
      *
      * @throws ArchivioException Se si verifica un errore durante la serializzazione, la scrittura o la sostituzione del file.
@@ -305,7 +334,7 @@ public class ArchivioFile implements ArchivioDati {
      *
      * Se @c percorsoFile non esiste ancora, inizializza un archivio vuoto con impostazioni predefinite.
      * Se il file esiste ma è illeggibile o danneggiato, non lo sovrascrive.
-     * Al termine del caricamento invoca @ref ricostruisciRiferimenti() e @ref ricostruisciIndici().
+     * Al termine del caricamento invoca ricostruisciRiferimenti(JsonNode) e ricostruisciIndici().
      *
      * @post Lo stato in memoria (incluse le strutture di indicizzazione) corrisponde al file caricato,
      *       oppure è vuoto se il file non esisteva.

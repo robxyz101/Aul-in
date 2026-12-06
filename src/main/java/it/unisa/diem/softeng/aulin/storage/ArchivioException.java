@@ -17,7 +17,7 @@ public class ArchivioException extends Exception {
      * @param[in] messaggio Descrizione dell'errore.
      * @param[in] causa Eccezione di basso livello (es. IOException) che ha provocato l'errore.
      *
-     * @pre messaggio != null && !messaggio.isBlank()
+     * @pre messaggio != null && !messaggio.trim().isEmpty()
      *
      * @post getMessage() restituisce messaggio e getCause() restituisce causa.
      */
