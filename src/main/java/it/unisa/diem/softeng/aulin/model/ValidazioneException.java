@@ -5,7 +5,7 @@ package it.unisa.diem.softeng.aulin.model;
  *
  * Viene lanciata dai costruttori e dai metodi di modifica delle entità del dominio
  * (e dai servizi applicativi) quando un dato è nullo, vuoto, malformato o duplicato.
- * Trasporta il nome del campo coinvolto per consentire all'interfaccia di evidenziarlo (IU2.1).
+ * Trasporta il nome del campo coinvolto per consentire all'interfaccia di evidenziarlo.
  *
  * @invariant getCampo() != null
  * @see Aula
@@ -15,19 +15,22 @@ package it.unisa.diem.softeng.aulin.model;
  */
 public class ValidazioneException extends RuntimeException {
 
+    private final String campo;
+
     /**
      * @brief Costruisce una nuova eccezione di validazione associata a uno specifico campo.
      *
      * @param[in] campo Nome identificativo del campo che ha violato il vincolo.
      * @param[in] messaggio Descrizione del vincolo violato destinata all'operatore.
      *
-     * @pre campo != null && !campo.isBlank()
-     * @pre messaggio != null && !messaggio.isBlank()
+     * @pre campo != null && !campo.trim().isEmpty()
+     * @pre messaggio != null && !messaggio.trim().isEmpty()
      *
-     * @post getCampo() restituisce il nome del campo normalizzato e getMessage() il messaggio.
+     * @post getCampo() restituisce il nome del campo e getMessage() il messaggio.
      */
     public ValidazioneException(String campo, String messaggio) {
         super(messaggio);
+        this.campo = campo;
     }
 
     /**

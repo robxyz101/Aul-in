@@ -1,7 +1,5 @@
 package it.unisa.diem.softeng.aulin.model;
 
-import java.util.Objects;
-
 /**
  * @brief Rappresenta un'aula didattica o laboratorio prenotabile.
  *
@@ -12,10 +10,10 @@ import java.util.Objects;
  * L'edificio è rappresentato direttamente mediante un oggetto Edificio,
  * consentendo di mantenere il collegamento con la relativa anagrafica.
  *
- * @invariant codice != null && !codice.isBlank()
- * @invariant nome != null && !nome.isBlank()
+ * @invariant codice != null && !codice.trim().isEmpty()
+ * @invariant nome != null && !nome.trim().isEmpty()
  * @invariant edificio != null
- * @invariant piano != null && !piano.isBlank()
+ * @invariant piano != null && !piano.trim().isEmpty()
  * @invariant capienza > 0
  *
  * @see Prenotazione
@@ -27,9 +25,10 @@ public class Aula {
     private Edificio edificio;
     private String piano;
     private int capienza;
-    
+
     /**
      * @brief Costruisce una nuova aula validando i campi obbligatori.
+     *
      * L'aula viene associata direttamente all'oggetto Edificio ricevuto,
      * mantenendo il riferimento all'entità presente nel modello.
      *
@@ -56,12 +55,12 @@ public class Aula {
                 String piano, int capienza) {
 
     }
-    
+
     /**
      * @brief Aggiorna i dati dell'aula.
      *
      * Modifica il codice identificativo, il nominativo, l'edificio,
-     * il piano e la capienza dell'aula
+     * il piano e la capienza dell'aula.
      * L'aggiornamento deve avvenire atomicamente: se uno dei parametri
      * non è valido, lo stato precedente dell'oggetto deve essere mantenuto.
      *
@@ -82,22 +81,22 @@ public class Aula {
                          String piano, int capienza) {
 
     }
-    
+
     /**
      * @brief Verifica se la capienza dell'aula soddisfa una soglia minima.
      *
      * @param[in] capienzaMinima Numero minimo di posti richiesti.
-     * 
+     *
      * @return true se la capienza dell'aula è maggiore o uguale
      * alla soglia richiesta, false altrimenti.
      */
     public boolean haCapienzaSufficiente(int capienzaMinima) {
         return false;
     }
-    
+
     /**
      * @brief Restituisce il codice identificativo dell'aula.
-     * 
+     *
      * @return Codice identificativo normalizzato in maiuscolo.
      */
     public String getCodice() {
@@ -106,7 +105,7 @@ public class Aula {
 
     /**
      * @brief Restituisce la denominazione descrittiva dell'aula.
-     * 
+     *
      * @return Nome dell'aula.
      */
     public String getNome() {
@@ -124,6 +123,7 @@ public class Aula {
 
     /**
      * @brief Restituisce il piano in cui è situata l'aula.
+     *
      * @return Piano dell'aula.
      */
     public String getPiano() {
@@ -132,6 +132,7 @@ public class Aula {
 
     /**
      * @brief Restituisce la capienza massima dell'aula.
+     *
      * @return Numero massimo di posti disponibili.
      */
     public int getCapienza() {
@@ -139,12 +140,11 @@ public class Aula {
     }
 
     /**
-     * @brief Confronta due aule in base ai rispettivi attributi.
+     * @brief Confronta due aule in base al codice, senza distinzione tra maiuscole e minuscole.
      *
      * @param[in] o Oggetto da confrontare.
      *
-     * @return true se l'oggetto è un'Aula con gli stessi valori
-     * di tutti gli attributi, false altrimenti.
+     * @return true se l'oggetto è un'Aula con lo stesso codice, false altrimenti.
      */
     @Override
     public boolean equals(Object o) {
@@ -153,8 +153,9 @@ public class Aula {
 
     /**
      * @brief Calcola il codice hash dell'aula.
-     * Il calcolo utilizza gli stessi attributi considerati dal metodo
-     * equals(), rispettando il relativo contratto.
+     *
+     * Il calcolo si basa sul codice normalizzato in maiuscolo, coerentemente
+     * con il metodo equals().
      *
      * @return Codice hash dell'aula.
      *
@@ -165,14 +166,13 @@ public class Aula {
         return 0;
     }
 
+    /**
+     * @brief Restituisce il testo con cui l'aula è mostrata negli elenchi dell'interfaccia.
+     *
+     * @return Il codice dell'aula.
+     */
     @Override
     public String toString() {
-        return "Aula{" +
-                "codice='" + codice + '\'' +
-                ", nome='" + nome + '\'' +
-                ", edificio=" + edificio +
-                ", piano='" + piano + '\'' +
-                ", capienza=" + capienza +
-                '}';
+        return codice;
     }
 }

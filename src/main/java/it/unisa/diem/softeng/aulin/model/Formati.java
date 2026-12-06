@@ -3,49 +3,61 @@ package it.unisa.diem.softeng.aulin.model;
 import java.util.regex.Pattern;
 
 /**
- * @brief Rappresenta una classe di solo utilità priva di stato.
- * Raccoglie in un solo punto le espressioni regolari del codice dell'aula
- * e della mail del docente.
+ * @brief Classe di utilità priva di stato per i formati dei dati.
  *
- * Inoltre introduce un metodo per formattare le stringhe date
+ * Raccoglie in un solo punto le espressioni regolari del codice dell'aula
+ * e della mail del docente, e il metodo che normalizza le stringhe inserite
+ * dall'operatore, così ogni formato è definito una sola volta.
  *
  * @see Aula
  * @see Docente
  */
-public class Formati {
-    private final Pattern CODICE_AULA = Pattern.compile("^[A-Za-z0-9-]{2,15}$");
+public final class Formati {
+    private static final Pattern CODICE_AULA = Pattern.compile("^[A-Za-z0-9-]{2,15}$");
     private static final Pattern EMAIL = Pattern.compile("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$");
 
     /**
-     * @brief Verifica se il codice rispetta il formato richiesto
+     * @brief Costruttore privato per impedire l'istanziazione della classe di utilità.
+     */
+    private Formati() {
+    }
+
+    /**
+     * @brief Verifica se il codice rispetta il formato richiesto.
      *
-     * @post Se la stringa codice rispetta il pattern il metodo ritorna true, altrimenti false
+     * @param[in] codice Codice dell'aula da verificare.
+     *
+     * @return true se il codice rispetta il formato, false altrimenti.
      *
      * @throws ValidazioneException Se codice è null.
      */
-    public static boolean isCodiceAulaValido(String codice){
+    public static boolean isCodiceAulaValido(String codice) {
         return false;
     }
 
     /**
-     * @brief Verifica se la mail rispetta il formato richiesto
+     * @brief Verifica se la mail rispetta il formato richiesto.
      *
-     * @post Se la mail rispetta il pattern il metodo ritorna true, altrimenti false
+     * @param[in] email Indirizzo mail da verificare.
      *
-     * @throws ValidazioneException Se mail è null.
+     * @return true se la mail rispetta il formato, false altrimenti.
+     *
+     * @throws ValidazioneException Se email è null.
      */
-    public static boolean isEmailValida(String codice){
+    public static boolean isEmailValida(String email) {
         return false;
     }
 
     /**
-     * @brief Formatta la stringa eliminando gli spazi iniziali e finali, ponendo in maiuscola la prima lettera.
+     * @brief Normalizza una stringa eliminando gli spazi iniziali e finali.
      *
-     * @post Ritorna la stringa formattata
+     * @param[in] stringa Testo da normalizzare.
      *
-     * @throws ValidazioneException Se string è null.
+     * @return La stringa normalizzata.
+     *
+     * @throws ValidazioneException Se stringa è null.
      */
-    public static String formattaString(String stringa){
-        return  stringa;
+    public static String formattaStringa(String stringa) {
+        return stringa;
     }
 }

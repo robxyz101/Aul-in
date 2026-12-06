@@ -2,7 +2,7 @@ package it.unisa.diem.softeng.aulin.service;
 
 import it.unisa.diem.softeng.aulin.model.Prenotazione;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
-import sun.plugin2.message.Message;
+import jakarta.mail.Message;
 
 import java.util.List;
 
