@@ -159,7 +159,7 @@ public class Aula {
      *
      * @return Codice hash dell'aula.
      *
-     * @see #equals(Object)
+     * @see equals
      */
     @Override
     public int hashCode() {

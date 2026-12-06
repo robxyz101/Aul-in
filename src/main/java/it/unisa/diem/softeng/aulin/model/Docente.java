@@ -100,7 +100,7 @@ public class Docente {
      *
      * @return Valore hash del docente.
      *
-     * @see #equals(Object)
+     * @see equals
      */
     @Override
     public int hashCode() {

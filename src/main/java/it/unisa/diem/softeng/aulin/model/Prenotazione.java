@@ -19,13 +19,13 @@ import java.util.UUID;
  * della prenotazione e verificare eventuali sovrapposizioni temporali
  * con altre prenotazioni.
  *
- * @invariant id != null && !id.isBlank()
+ * @invariant id != null && !id.trim().isEmpty()
  * @invariant aula != null && docente != null && tipologia != null
- * @invariant denominazione != null && !denominazione.isBlank()
+ * @invariant denominazione != null && !denominazione.trim().isEmpty()
  * @invariant data != null
  * @invariant orarioInizio != null && orarioFine != null
  * @invariant orarioFine.isAfter(orarioInizio)
- * @invariant idSerie == null || !idSerie.isBlank()
+ * @invariant idSerie == null || !idSerie.trim().isEmpty()
  *
  * @see Aula
  * @see Docente
@@ -354,7 +354,7 @@ public class Prenotazione {
      * @return Codice hash della prenotazione.
      *
      * @see Objects#hash(Object...)
-     * @see #equals(Object)
+     * @see equals
      */
     @Override
     public int hashCode() {

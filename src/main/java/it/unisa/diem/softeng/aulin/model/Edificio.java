@@ -69,7 +69,7 @@ public class Edificio {
      *
      * @return Valore hash dell'edificio.
      *
-     * @see #equals(Object)
+     * @see equals
      */
     @Override
     public int hashCode() {
