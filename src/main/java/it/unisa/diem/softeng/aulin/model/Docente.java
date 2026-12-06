@@ -1,16 +1,14 @@
 package it.unisa.diem.softeng.aulin.model;
 
-import java.util.Objects;
-
 /**
  * @brief Rappresenta un docente titolare o richiedente di prenotazioni.
  *
- * Identificato univocamente dall'indirizzo e-mail istituzionale/personale,
- * memorizzato in minuscolo e privo di spazi superflui (ED1.1, FI7.1, FI7.2).
+ * Identificato univocamente dall'indirizzo mail istituzionale,
+ * memorizzato in minuscolo e privo di spazi superflui.
  *
- * @invariant mail != null && !mail.isBlank()
- * @invariant nome != null && !nome.isBlank()
- * @invariant cognome != null && !cognome.isBlank()
+ * @invariant mail != null && !mail.trim().isEmpty()
+ * @invariant nome != null && !nome.trim().isEmpty()
+ * @invariant cognome != null && !cognome.trim().isEmpty()
  *
  * @see Prenotazione
  */
@@ -20,9 +18,9 @@ public class Docente {
     private String cognome;
 
     /**
-     * @brief Costruisce un nuovo docente validando e-mail, nome e cognome.
+     * @brief Costruisce un nuovo docente validando mail, nome e cognome.
      *
-     * @param[in] mail Indirizzo mail univoco del docente.
+     * @param[in] mail Indirizzo mail istituzionale univoco del docente.
      * @param[in] nome Nome proprio del docente.
      * @param[in] cognome Cognome del docente.
      *
@@ -30,12 +28,12 @@ public class Docente {
      * @pre nome != null && !nome.trim().isEmpty()
      * @pre cognome != null && !cognome.trim().isEmpty()
      *
-     * @post getmail().equals(mail.trim().toLowerCase())
+     * @post getMail().equals(mail.trim().toLowerCase())
      * @post getNome().equals(nome.trim()) && getCognome().equals(cognome.trim())
      *
      * @throws ValidazioneException Se la mail è malformata o uno dei campi è nullo/vuoto.
      */
-    public Docente (String mail, String nome, String cognome){
+    public Docente(String mail, String nome, String cognome) {
 
     }
 
@@ -46,7 +44,7 @@ public class Docente {
      * @param[in] nome Nuovo nome del docente.
      * @param[in] cognome Nuovo cognome del docente.
      *
-     * @pre mail != null && mail.trim() rispetta il formato e-mail standard
+     * @pre mail != null && mail.trim() rispetta il formato mail standard
      * @pre nome != null && !nome.trim().isEmpty()
      * @pre cognome != null && !cognome.trim().isEmpty()
      *
@@ -54,14 +52,14 @@ public class Docente {
      *
      * @throws ValidazioneException Se almeno un campo non è valido (lo stato resta invariato).
      */
-    public void modifica(String mail, String nome, String cognome){
+    public void modifica(String mail, String nome, String cognome) {
 
     }
 
     /**
      * @brief Restituisce l'indirizzo mail del docente normalizzato in minuscolo.
      *
-     * @return mail del docente.
+     * @return Mail del docente.
      */
     public String getMail() {
         return mail;
@@ -86,11 +84,11 @@ public class Docente {
     }
 
     /**
-     * @brief Confronta due docenti in base all'indirizzo e-mail (case-insensitive).
+     * @brief Confronta due docenti in base all'indirizzo mail, senza distinzione tra maiuscole e minuscole.
      *
      * @param[in] o Oggetto da confrontare.
      *
-     * @return true se o è un Docente con la stessa e-mail, false altrimenti.
+     * @return true se o è un Docente con la stessa mail, false altrimenti.
      */
     @Override
     public boolean equals(Object o) {
@@ -98,21 +96,24 @@ public class Docente {
     }
 
     /**
-     * @brief Calcola il codice hash basato sull'indirizzo e-mail.
+     * @brief Calcola il codice hash basato sull'indirizzo mail in minuscolo, coerente con equals().
      *
      * @return Valore hash del docente.
+     *
+     * @see #equals(Object)
      */
     @Override
     public int hashCode() {
         return 0;
     }
 
+    /**
+     * @brief Restituisce il testo con cui il docente è mostrato negli elenchi dell'interfaccia.
+     *
+     * @return Cognome e nome del docente, separati da uno spazio.
+     */
     @Override
     public String toString() {
-        return "Docente{" +
-                "mail='" + mail + '\'' +
-                ", nome='" + nome + '\'' +
-                ", cognome='" + cognome + '\'' +
-                '}';
+        return cognome + " " + nome;
     }
 }

@@ -1,20 +1,17 @@
 package it.unisa.diem.softeng.aulin.model;
 
-import java.util.Objects;
-
 /**
  * @brief Rappresenta un edificio registrato nell'anagrafica dipartimentale.
  *
  * Ogni edificio è identificato univocamente dal proprio nome, memorizzato senza
- * spazi iniziali o finali e confrontato senza distinzione tra maiuscole e minuscole (ED3.1).
+ * spazi iniziali o finali e confrontato senza distinzione tra maiuscole e minuscole.
  *
- * @invariant nome != null && !nome.isBlank()
+ * @invariant nome != null && !nome.trim().isEmpty()
  *
  * @see Aula
  */
 public class Edificio {
     private String nome;
-
 
     /**
      * @brief Costruisce un nuovo edificio validandone il nome.
@@ -27,9 +24,10 @@ public class Edificio {
      *
      * @throws ValidazioneException Se nome è nullo o vuoto.
      */
-    public Edificio(String nome){
+    public Edificio(String nome) {
 
     }
+
     /**
      * @brief Restituisce il nome dell'edificio.
      *
@@ -55,11 +53,11 @@ public class Edificio {
     }
 
     /**
-     * @brief Confronta due edifici in base al nome senza distinzione tra maiuscole e minuscole.
+     * @brief Confronta due edifici in base al nome, senza distinzione tra maiuscole e minuscole.
      *
      * @param[in] o Oggetto da confrontare con l'istanza corrente.
      *
-     * @return true se o è un Edificio con lo stesso nome (case-insensitive), false altrimenti.
+     * @return true se o è un Edificio con lo stesso nome, false altrimenti.
      */
     @Override
     public boolean equals(Object o) {
@@ -67,19 +65,24 @@ public class Edificio {
     }
 
     /**
-     * @brief Calcola il codice hash coerente con equals (basato sul nome in minuscolo).
+     * @brief Calcola il codice hash basato sul nome in minuscolo, coerente con equals().
      *
      * @return Valore hash dell'edificio.
+     *
+     * @see #equals(Object)
      */
     @Override
     public int hashCode() {
         return 0;
     }
 
+    /**
+     * @brief Restituisce il testo con cui l'edificio è mostrato negli elenchi dell'interfaccia.
+     *
+     * @return Il nome dell'edificio.
+     */
     @Override
     public String toString() {
-        return "Edificio{" +
-                "nome='" + nome + '\'' +
-                '}';
+        return nome;
     }
 }

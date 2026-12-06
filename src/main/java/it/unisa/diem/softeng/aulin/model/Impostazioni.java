@@ -12,16 +12,16 @@ package it.unisa.diem.softeng.aulin.model;
  */
 public class Impostazioni {
     private boolean notificheAttive = true;
-    private ModalitaVisualizzazione modalita;
+    private ModalitaVisualizzazione modalitaVisualizzazione = ModalitaVisualizzazione.NORMALE;
 
     /**
      * @brief Costruisce le impostazioni con i valori predefiniti di sistema.
      *
      * @post isNotificheAttive() == true
-     *
      * @post getModalitaVisualizzazione() == ModalitaVisualizzazione.NORMALE
      */
-    public Impostazioni() {}
+    public Impostazioni() {
+    }
 
     /**
      * @brief Costruisce le impostazioni con i parametri specificati.
@@ -36,9 +36,9 @@ public class Impostazioni {
      *
      * @throws ValidazioneException Se modalitaVisualizzazione è null.
      */
-    public Impostazioni(boolean notificheAttive, ModalitaVisualizzazione modalita) {
+    public Impostazioni(boolean notificheAttive, ModalitaVisualizzazione modalitaVisualizzazione) {
         this.notificheAttive = notificheAttive;
-        this.modalita = modalita;
+        this.modalitaVisualizzazione = modalitaVisualizzazione;
     }
 
     /**
@@ -57,8 +57,8 @@ public class Impostazioni {
      *
      * @post isNotificheAttive() == attive
      */
-    public void setNotificheAttive(boolean notificheAttive) {
-        this.notificheAttive = notificheAttive;
+    public void setNotificheAttive(boolean attive) {
+        this.notificheAttive = attive;
     }
 
     /**
@@ -67,7 +67,7 @@ public class Impostazioni {
      * @return Modalità di visualizzazione attiva (mai null).
      */
     public ModalitaVisualizzazione getModalitaVisualizzazione() {
-        return modalita;
+        return modalitaVisualizzazione;
     }
 
     /**
@@ -82,6 +82,6 @@ public class Impostazioni {
      * @throws ValidazioneException Se modalita è null.
      */
     public void setModalitaVisualizzazione(ModalitaVisualizzazione modalita) {
-        this.modalita = modalita;
+        this.modalitaVisualizzazione = modalita;
     }
 }
