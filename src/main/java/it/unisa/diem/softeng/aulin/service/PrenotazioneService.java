@@ -53,9 +53,12 @@ public class PrenotazioneService {
      * @post Il servizio è pronto a gestire le operazioni sulle prenotazioni.
      */
     public PrenotazioneService(ArchivioDati archivio, NotificaService notificaService) {
-        this.archivio = archivio;
-        this.notificaService = notificaService;
-    }
+        //defensive programming: le assert fungono da "rete di sicurezza" per verificare che il contratto sia rispettato.
+       assert archivio != null : "precondizione violata: archivio null";
+       assert notificaService != null : "precondizione violata: notificaService null";
+       this.archivio = archivio;
+       this.notificaService = notificaService;
+   }
 
     /**
      * @brief Crea, valida e salva una nuova prenotazione singola, inviando la notifica di conferma al docente.
@@ -201,7 +204,27 @@ public class PrenotazioneService {
                                                 TipoAttivita tipologia, String denominazione,
                                                 LocalDate data, LocalTime inizio, LocalTime fine)
             throws SovrapposizioneException, ArchivioException {
-        return EsitoInvio.NON_ATTIVO;
+        
+        Prenotazione originale = trovaPrenotazione(idPrenotazione);
+        Aula aula = trovaAula(codiceAula);
+        Docente docente = trovaDocente(emailDocente);
+        
+        if(data != null && !data.equals(originale.getData())) 
+            verificaData(data, "data");
+        
+        Prenotazione candidata = new Prenotazione(originale.getId(), aula, docente, tipologia, denominazione,
+                                                  data, inizio, fine, originale.getIdSerie());
+        
+        List<Prenotazione> candidate = Collections.singletonList(candidata);
+        List<Prenotazione> conflitti = verificaConflitti(candidate, Collections.singleton(originale.getId()));
+        
+        if(!conflitti.isEmpty())
+            throw new SovrapposizioneException(conflitti);
+        
+        List<Prenotazione> daModificare = Collections.singletonList(originale);
+        applicaModifiche(daModificare, candidate);
+        
+        return notificaService.inviaModifica(daModificare);
     }
 
     /**
@@ -236,7 +259,28 @@ public class PrenotazioneService {
                                                TipoAttivita tipologia, String denominazione,
                                                LocalTime inizio, LocalTime fine)
             throws SovrapposizioneException, ArchivioException {
-        return EsitoInvio.NON_ATTIVO;
+        
+        Prenotazione selezionata = trovaPrenotazione(idPrenotazione);
+        Aula aula = trovaAula(codiceAula);
+        Docente docente = trovaDocente(emailDocente);
+        
+        List<Prenotazione> daModificare = occorrenzeDa(selezionata);
+        List<Prenotazione> candidate = new ArrayList<>();
+        Set<String> daEscludere = new HashSet<>();
+        
+        for(Prenotazione p : daModificare){
+            candidate.add(new Prenotazione(p.getId(), aula, docente, tipologia, denominazione, p.getData(), inizio, fine, p.getIdSerie()));
+            daEscludere.add(p.getId());
+        }
+        
+        List<Prenotazione> conflitti = verificaConflitti(candidate, daEscludere);
+        
+        if(!conflitti.isEmpty())
+            throw new SovrapposizioneException(conflitti);
+        
+        applicaModifiche(daModificare, candidate);
+        
+        return notificaService.inviaModifica(daModificare);
     }
 
     /**
@@ -255,7 +299,9 @@ public class PrenotazioneService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public EsitoInvio cancellaSingolaOccorrenza(String idPrenotazione) throws ArchivioException {
-        return EsitoInvio.NON_ATTIVO;
+        Prenotazione p = trovaPrenotazione(idPrenotazione);
+        
+        return rimuovi(Collections.singletonList(p));
     }
 
     /**
@@ -277,7 +323,9 @@ public class PrenotazioneService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public EsitoInvio cancellaOccorrenzeFuture(String idPrenotazione) throws ArchivioException {
-        return EsitoInvio.NON_ATTIVO;
+        Prenotazione selezionata = trovaPrenotazione(idPrenotazione);
+        
+        return rimuovi(occorrenzeDa(selezionata));
     }
 
     /**
@@ -296,7 +344,12 @@ public class PrenotazioneService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public EsitoInvio cancellaInteraSerie(String idSerie) throws ArchivioException {
-        return EsitoInvio.NON_ATTIVO;
+        List<Prenotazione> occorrenze = archivio.getPrenotazioniPerSerie(idSerie);
+        
+        if(occorrenze.isEmpty())
+            throw new ValidazioneException("prenotazione", "La serie indicata non esiste più.");
+        
+        return rimuovi(occorrenze);
     }
 
     /**
@@ -309,15 +362,16 @@ public class PrenotazioneService {
      * @post Nessun dato dell'archivio viene modificato.
      */
     public EsitoInvio reinviaNotifica() {
-        return EsitoInvio.NON_ATTIVO;
+        return notificaService.reinviaNotifica();
     }
 
+    
+    
     
  //---------------- Metodi privati di supporto----------------   
     
     
-    
-    
+   
     /**
      * @brief Verifica se una o più prenotazioni candidate si sovrappongono a prenotazioni esistenti nell'archivio.
      *
