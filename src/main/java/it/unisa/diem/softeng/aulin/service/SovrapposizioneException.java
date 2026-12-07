@@ -34,9 +34,7 @@ public class SovrapposizioneException extends Exception {
     public SovrapposizioneException(List<Prenotazione> conflitti) {
         super("Rilevata sovrapposizione con una o più prenotazioni esistenti.");
 
-        this.conflitti = conflitti == null
-                ? Collections.emptyList()
-                : Collections.unmodifiableList(new ArrayList<>(conflitti));
+        this.conflitti = conflitti == null ? Collections.emptyList() : Collections.unmodifiableList(new ArrayList<>(conflitti));
     }
 
     /**
