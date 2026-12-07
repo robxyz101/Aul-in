@@ -8,12 +8,17 @@ import it.unisa.diem.softeng.aulin.model.TipoAttivita;
 import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.HashSet;
+
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.UUID;
+
 
 /**
  * @brief Servizio applicativo per la gestione del ciclo di vita delle prenotazioni.
@@ -81,11 +86,27 @@ public class PrenotazioneService {
                                               TipoAttivita tipologia, String denominazione, 
                                               LocalDate data, LocalTime inizio, LocalTime fine)
             throws SovrapposizioneException, ArchivioException {
-        return EsitoInvio.NON_ATTIVO;
+        
+        Aula aula = trovaAula(codiceAula);
+        Docente docente = trovaDocente(emailDocente);
+        verificaData(data, "data");
+        
+        Prenotazione nuova = new Prenotazione(aula, docente, tipologia, denominazione, data, inizio, fine);
+        List<Prenotazione> candidate = Collections.singletonList(nuova); //wrapping di una sola prenotazione in una lista immutabile di un solo elemento
+        List<Prenotazione> conflitti = verificaConflitti(candidate, Collections.<String>emptySet());
+        
+        if(!conflitti.isEmpty())
+            throw new SovrapposizioneException(conflitti);
+        
+        List<Prenotazione> nuovoElenco = new ArrayList<>(archivio.getPrenotazioni());
+        nuovoElenco.add(nuova);
+        registra(nuovoElenco);
+        
+        return notificaService.inviaConferma(candidate);
     }
 
     /**
-     * @brief Genera, valida e salva atomicamente una serie di prenotazioni ricorrenti settimanali.
+     * @brief Genera, valida e salva una serie di prenotazioni ricorrenti settimanali.
      *
      * Genera una prenotazione ogni sette giorni da dataInizio fino a dataFine inclusa,
      * condividendo un unico idSerie. Verifica i conflitti su tutte le occorrenze prima di
@@ -119,8 +140,33 @@ public class PrenotazioneService {
                                                  LocalDate dataInizio, LocalDate dataFine,
                                                  LocalTime inizio, LocalTime fine)
             throws SovrapposizioneException, ArchivioException {
-        return EsitoInvio.NON_ATTIVO;
-    }
+        
+        Aula aula = trovaAula(codiceAula);
+        Docente docente = trovaDocente(emailDocente);
+        verificaData(dataInizio, "data");
+        
+        if(dataFine == null)
+            throw new ValidazioneException("dataFine", "Indicare la data di termine della ricorrenza.");
+        
+        if (dataFine.isBefore(dataInizio))
+            throw new ValidazioneException("dataFine", "La data di termine della ricorrenza non può precedere la data della prima occorrenza.");
+        
+        String idSerie = UUID.randomUUID().toString();
+        List<Prenotazione> occorrenze = new ArrayList<>();
+        
+        for(LocalDate d = dataInizio; !d.isAfter(dataFine); d = d.plusWeeks(1))
+            occorrenze.add(new Prenotazione(aula, docente, tipologia, denominazione, d, inizio, fine, idSerie));
+        
+        List<Prenotazione> conflitti = verificaConflitti(occorrenze, Collections.<String>emptySet());
+        if(!conflitti.isEmpty())
+            throw new SovrapposizioneException(conflitti);
+        
+        List<Prenotazione> nuovoElenco = new ArrayList<>(archivio.getPrenotazioni());
+        nuovoElenco.addAll(occorrenze);
+        registra(nuovoElenco);
+        
+        return notificaService.inviaConferma(occorrenze);
+    }            
 
     /**
      * @brief Modifica una singola prenotazione (o una singola occorrenza di una serie) verificando i conflitti.
