@@ -69,8 +69,8 @@ public class Prenotazione {
      */
     public Prenotazione(Aula aula, Docente docente, TipoAttivita tipologia, String denominazione,
             LocalDate data, LocalTime orarioInizio, LocalTime orarioFine) {
-        this(UUID.randomUUID().toString(), aula, docente, tipologia, denominazione, data,
-                orarioInizio, orarioFine, null);
+        this(UUID.randomUUID().toString(), aula, docente, tipologia, denominazione,
+                data, orarioInizio, orarioFine, null);
     }
 
     /**
@@ -100,8 +100,8 @@ public class Prenotazione {
      */
     public Prenotazione(Aula aula, Docente docente, TipoAttivita tipologia, String denominazione,
             LocalDate data, LocalTime orarioInizio, LocalTime orarioFine, String idSerie) {
-        this(UUID.randomUUID().toString(), aula, docente, tipologia, denominazione, data,
-                orarioInizio, orarioFine, idSerie);
+        this(UUID.randomUUID().toString(), aula, docente, tipologia, denominazione, 
+                data, orarioInizio, orarioFine, idSerie);
     }
 
     /**
@@ -170,7 +170,7 @@ public class Prenotazione {
         }
         this.id = id;
         this.idSerie = (idSerie == null || idSerie.trim().isEmpty()) ? null : idSerie;
-        modifica(aula, docente, tipologia, denominazione, data, orarioInizio, orarioFine);
+        assegna(aula, docente, tipologia, denominazione, data, orarioInizio, orarioFine);
     }
 
     /**
@@ -203,7 +203,48 @@ public class Prenotazione {
                          TipoAttivita tipologia, String denominazione,
                          LocalDate data, LocalTime orarioInizio,
                          LocalTime orarioFine) {
-
+        assegna(aula, docente, tipologia, denominazione, data, orarioInizio, orarioFine);
+    }
+    
+    /**
+     * @brief Valida tutti i campi modificabili e solo dopo li assegna, così un errore lascia l'oggetto invariato.
+     *
+     * @throws ValidazioneException se un campo non è valido
+     */
+    private void assegna(Aula aula, Docente docente, TipoAttivita tipologia, String denominazione,
+            LocalDate data, LocalTime orarioInizio, LocalTime orarioFine) {
+        String den = Formati.formattaStringa(denominazione);
+        if (aula == null) {
+            throw new ValidazioneException("aula", "Selezionare un'aula.");
+        }
+        if (docente == null) {
+            throw new ValidazioneException("docente", "Selezionare il docente responsabile.");
+        }
+        if (tipologia == null) {
+            throw new ValidazioneException("tipologia", "Selezionare il tipo di attività.");
+        }
+        if (den.isEmpty()) {
+            throw new ValidazioneException("denominazione", "La denominazione dell'attività è obbligatoria.");
+        }
+        if (data == null) {
+            throw new ValidazioneException("data", "La data è obbligatoria.");
+        }
+        if (orarioInizio == null) {
+            throw new ValidazioneException("orarioInizio", "L'ora di inizio è obbligatoria.");
+        }
+        if (orarioFine == null) {
+            throw new ValidazioneException("orarioFine", "L'ora di fine è obbligatoria.");
+        }
+        if (!orarioFine.isAfter(orarioInizio)) {
+            throw new ValidazioneException("orarioFine", "L'ora di fine deve essere successiva all'ora di inizio.");
+        }
+        this.aula = aula;
+        this.docente = docente;
+        this.tipologia = tipologia;
+        this.denominazione = den;
+        this.data = data;
+        this.orarioInizio = orarioInizio;
+        this.orarioFine = orarioFine;
     }
 
     /**
@@ -238,7 +279,9 @@ public class Prenotazione {
      * @pre altra != null.
      */
     public boolean siSovrapponeA(Prenotazione altra) {
-        return false;
+        return altra != null && data.equals(altra.data)
+                             && orarioInizio.isBefore(altra.orarioFine)
+                             && altra.orarioInizio.isBefore(orarioFine);
     }
 
     /**
@@ -341,7 +384,13 @@ public class Prenotazione {
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if(this == o)
+            return true;
+        if(!(o instanceof Prenotazione))
+            return false;
+        
+        Prenotazione other = (Prenotazione) o;
+        return id.equals(other.id);
     }
 
     /**
@@ -358,6 +407,6 @@ public class Prenotazione {
      */
     @Override
     public int hashCode() {
-        return 0;
+        return 31 * id.hashCode();
     }
 }
