@@ -1,5 +1,8 @@
 package it.unisa.diem.softeng.aulin.service;
 
+import it.unisa.diem.softeng.aulin.model.Aula;
+import it.unisa.diem.softeng.aulin.model.Docente;
+import it.unisa.diem.softeng.aulin.model.Formati;
 import it.unisa.diem.softeng.aulin.model.Prenotazione;
 import it.unisa.diem.softeng.aulin.model.TipoAttivita;
 import it.unisa.diem.softeng.aulin.model.ValidazioneException;
@@ -7,11 +10,13 @@ import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * @brief Servizio applicativo centrale per la gestione del ciclo di vita delle prenotazioni.
+ * @brief Servizio applicativo per la gestione del ciclo di vita delle prenotazioni.
  *
  * Coordina creazione, modifica e cancellazione di prenotazioni singole e ricorrenti settimanali,
  * garantendo l'assenza di sovrapposizioni per aula e per docente, il rispetto del vincolo
@@ -33,10 +38,10 @@ public class PrenotazioneService {
     private final NotificaService notificaService;
 
     /**
-     * @brief Costruisce il servizio prenotazioni iniettando l'archivio dati e il servizio di notifica.
+     * @brief Costruisce il servizio prenotazioni fornendo l'archivio dati e il servizio di notifica.
      *
      * @param[in] archivio Astrazione dell'archivio dati su cui leggere e persistere le prenotazioni.
-     * @param[in] notificaService Astrazione del servizio di notifica ai docenti (mai null; usare NotificaNullService se disabilitato).
+     * @param[in] notificaService Astrazione del servizio di notifica ai docenti (mai null: usare NotificaNullService se disabilitato).
      *
      * @pre archivio != null && notificaService != null
      *
@@ -73,8 +78,8 @@ public class PrenotazioneService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public EsitoInvio creaPrenotazioneSingola(String codiceAula, String emailDocente,
-                                              TipoAttivita tipologia, String denominazione, LocalDate data,
-                                              LocalTime inizio, LocalTime fine)
+                                              TipoAttivita tipologia, String denominazione, 
+                                              LocalDate data, LocalTime inizio, LocalTime fine)
             throws SovrapposizioneException, ArchivioException {
         return EsitoInvio.NON_ATTIVO;
     }
@@ -261,6 +266,12 @@ public class PrenotazioneService {
         return EsitoInvio.NON_ATTIVO;
     }
 
+    
+ //---------------- Metodi privati di supporto----------------   
+    
+    
+    
+    
     /**
      * @brief Verifica se una o più prenotazioni candidate si sovrappongono a prenotazioni esistenti nell'archivio.
      *
@@ -278,6 +289,182 @@ public class PrenotazioneService {
      * @post Lo stato dell'archivio non viene modificato.
      */
     private List<Prenotazione> verificaConflitti(List<Prenotazione> candidate, Set<String> daEscludere) {
-        return null;
+        
+        List<Prenotazione> conflitti = new ArrayList<>();
+        Set<String> idConflittiSegnalati = new HashSet<>();
+        
+        for(Prenotazione candidata : candidate){
+            for(Prenotazione other : archivio.getPrenotazioniPerData(candidata.getData())){
+                if(daEscludere.contains(other.getId()) || other.getId().equals(candidata.getId())){
+                    continue;   //si scartano subito i casi da saltare per non scrivere una condizione troppo lunga
+                }
+                
+                boolean stessaRisorsa = other.getAula().equals(candidata.getAula()) ||
+                                        other.getDocente().equals(candidata.getDocente());
+                
+                if(stessaRisorsa && candidata.siSovrapponeA(other) && idConflittiSegnalati.add(other.getId())){
+                    conflitti.add(other);
+                }          
+            }
+        }
+        
+        return conflitti;
+    }
+    
+    /**
+     * @brief Rimuove le prenotazioni, salva e notifica la cancellazione.
+     * 
+     * @param daRimuovere prenotazioni da cancellare
+     * @return l'esito della notifica
+     * @throws ArchivioException se il salvataggio non riesce; l'elenco precedente è ripristinato
+     */
+    private EsitoInvio rimuovi(List<Prenotazione> daRimuovere) throws ArchivioException{
+        Set<String> id = new HashSet<>();
+        
+        for(Prenotazione p : daRimuovere){
+            id.add(p.getId());
+        }
+        
+        List<Prenotazione> nuovoElenco = new ArrayList<>();
+        for(Prenotazione p : archivio.getPrenotazioni()){
+            if(!id.contains(p.getId()))
+                nuovoElenco.add(p);
+        }
+        registra(nuovoElenco);
+        return notificaService.inviaCancellazione(daRimuovere);
+    }
+    
+    /**
+     * @brief Registra il nuovo elenco e salva; se il salvataggio fallisce ripristina l'elenco precedente e rilancia l'eccezione.
+     */
+    private void registra(List<Prenotazione> nuovoElenco) throws ArchivioException{
+        List<Prenotazione> precedente = archivio.getPrenotazioni();
+        archivio.setPrenotazioni(nuovoElenco);
+        
+        try{
+            archivio.salva();
+        } catch (ArchivioException e) {
+            archivio.setPrenotazioni(precedente);
+            throw e;
+        }
+    }
+    
+    /**
+     * @brief Applica alle prenotazioni i valori delle candidate e salva; se il salvataggio fallisce ripristina i valori precedenti.
+     */
+    private void applicaModifiche(List<Prenotazione> daModificare, List<Prenotazione> candidate) throws ArchivioException {
+        List<Prenotazione> valoriPrecedenti = new ArrayList<>();
+        for (Prenotazione p : daModificare) {
+            valoriPrecedenti.add(new Prenotazione(p.getId(), p.getAula(), p.getDocente(), p.getTipologia(),
+                    p.getDenominazione(), p.getData(), p.getOrarioInizio(), p.getOrarioFine(), p.getIdSerie()));
+        }
+        for (int i = 0; i < daModificare.size(); i++) {
+            copiaValori(candidate.get(i), daModificare.get(i));
+        }
+        archivio.setPrenotazioni(archivio.getPrenotazioni());
+        try {
+            archivio.salva();
+        } catch (ArchivioException e) {
+            for (int i = 0; i < daModificare.size(); i++) {
+                copiaValori(valoriPrecedenti.get(i), daModificare.get(i));
+            }
+            archivio.setPrenotazioni(archivio.getPrenotazioni());
+            throw e;
+        }
+    }
+
+    
+    /**
+     * @brief Applica alla prenotazione {@code to} i valori modificabili della prenotazione {@code from}.
+     *
+     * @param from prenotazione con i valori da copiare
+     * @param to  prenotazione da aggiornare
+     */
+    private static void copiaValori(Prenotazione from, Prenotazione to) {
+        to.modifica(from.getAula(), from.getDocente(), from.getTipologia(), from.getDenominazione(), from.getData(),
+                from.getOrarioInizio(), from.getOrarioFine());
+    }
+    
+    /**
+     * @return le occorrenze della serie con data non antecedente a quella
+     *         della prenotazione selezionata
+     * @throws ValidazioneException se la prenotazione non appartiene a una serie:
+     *                              le prenotazioni singole si gestiscono con i
+     *                              metodi sulla singola occorrenza
+     */
+    private List<Prenotazione> occorrenzeDa(Prenotazione selezionata) {
+        if (!selezionata.isRicorrente()) {
+            throw new ValidazioneException("prenotazione", "La prenotazione selezionata non appartiene a una serie.");
+        }
+        List<Prenotazione> risultato = new ArrayList<>();
+        for (Prenotazione p : archivio.getPrenotazioniPerSerie(selezionata.getIdSerie())) {
+            if (!p.getData().isBefore(selezionata.getData())) {
+                risultato.add(p);
+            }
+        }
+        return risultato;
+    }
+    
+    /**
+     * @param id identificativo della prenotazione
+     * @return la prenotazione
+     * @throws ValidazioneException se la prenotazione non esiste
+     */
+    private Prenotazione trovaPrenotazione(String id) {
+        return archivio.getPrenotazionePerId(id).orElseThrow(() ->
+                new ValidazioneException("prenotazione", "La prenotazione selezionata non esiste più."));
+    }
+    
+    /**
+     * @param codiceAula codice dell'aula
+     * @return l'aula registrata
+     * @throws ValidazioneException se il codice è vuoto o l'aula non è registrata
+     */
+    private Aula trovaAula(String codiceAula){
+        String codice = Formati.formattaStringa(codiceAula);
+        if(codice.isEmpty()){
+            throw new ValidazioneException("aula", "Selezionare un'aula.");
+        }
+        
+        for(Aula a : archivio.getAule()){
+            if(a.getCodice().equalsIgnoreCase(codice)){
+                return a;
+            }
+        }
+        throw new ValidazioneException("aula", "L'aula \"" + codice + "\" non è registrata.");
+    }
+    
+    /**
+     * @param emailDocente e-mail del docente
+     * @return il docente registrato
+     * @throws ValidazioneException se l'email è vuota o il docente non è registrato
+     */
+    private Docente trovaDocente(String emailDocente){
+        String email = Formati.formattaStringa(emailDocente);
+        if(email.isEmpty()){
+            throw new ValidazioneException("docente", "Selezionare il docente responsabile.");
+        }
+        
+        for(Docente d : archivio.getDocenti()){
+            if(d.getMail().equalsIgnoreCase(email)){
+                return d;
+            }
+        }
+        throw new ValidazioneException("docente", "Il docente \"" + email + "\" non è registrato.");
+    }
+    
+    /**
+     * @brief Verifica che la data sia indicata e non sia antecedente a quella attuale.
+     * 
+     * @param data data da verificare
+     * @param campo nome del campo da riportare nell'eccezione
+     * @throws ValidazioneException se la data manca o è antecedente
+     */
+    private static void verificaData(LocalDate data, String campo){
+        if(data == null)
+            throw new ValidazioneException(campo, "La data è obbligatoria.");
+        
+        if(data.isBefore(LocalDate.now()))
+            throw new ValidazioneException(campo, "La data non può essere antecedente a quella attuale.");
     }
 }
