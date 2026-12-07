@@ -6,6 +6,7 @@ import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -47,7 +48,7 @@ public class ImpostazioniService {
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public Impostazioni getImpostazioni() {
-        return null;
+        return archivio.getImpostazioni();
     }
 
     /**
@@ -60,7 +61,10 @@ public class ImpostazioniService {
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public boolean isArchivioVuoto() {
-        return false;
+        return archivio.getEdifici().isEmpty() &&
+               archivio.getAule().isEmpty() &&
+               archivio.getDocenti().isEmpty() &&
+               archivio.getPrenotazioni().isEmpty();
     }
 
     /**
@@ -74,7 +78,21 @@ public class ImpostazioniService {
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public List<String> getAnagraficheMancanti() {
-        return null;
+        List<String> anagraficheMancanti = new ArrayList<>();
+
+        if(archivio.getEdifici().isEmpty()){
+            anagraficheMancanti.add("1 Edificio");
+        }
+
+        if(archivio.getAule().isEmpty()){
+            anagraficheMancanti.add("1 Aula");
+        }
+
+        if(archivio.getDocenti().isEmpty()){
+            anagraficheMancanti.add("1 Docente");
+        }
+
+        return anagraficheMancanti;
     }
 
     /**
@@ -87,7 +105,7 @@ public class ImpostazioniService {
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public boolean isConfigurazioneMinimaCompleta() {
-        return false;
+        return getAnagraficheMancanti().isEmpty();
     }
 
     /**
@@ -96,13 +114,15 @@ public class ImpostazioniService {
      * Se il salvataggio su file fallisce, l'impostazione resta comunque attiva in memoria
      * per la sessione corrente e viene rilanciata ArchivioException.
      *
-     * @param[in] attive true per attivare le notifiche e-mail, false per disattivarle.
+     * @param[in] attive true per attivare le notifiche mail, false per disattivarle.
      *
      * @post getImpostazioni().isNotificheAttive() == attive.
      *
      * @throws ArchivioException Se la persistenza su file dell'archivio fallisce.
      */
     public void aggiornaNotificheAttive(boolean attive) throws ArchivioException {
+        archivio.getImpostazioni().setNotificheAttive(attive);
+        archivio.salvaImpostazioni();
     }
 
     /**
@@ -121,6 +141,8 @@ public class ImpostazioniService {
      * @throws ArchivioException Se la persistenza su file dell'archivio fallisce.
      */
     public void aggiornaModalitaVisualizzazione(ModalitaVisualizzazione modalita) throws ArchivioException {
+        archivio.getImpostazioni().setModalitaVisualizzazione(modalita);
+        archivio.salvaImpostazioni();
     }
 
     /**
@@ -136,6 +158,7 @@ public class ImpostazioniService {
      * @throws ArchivioException Se si verifica un errore di scrittura del file di backup.
      */
     public void esportaBackup(Path percorso) throws ArchivioException {
+        archivio.creaBackup(percorso);
     }
 
     /**
@@ -152,5 +175,6 @@ public class ImpostazioniService {
      * @throws ArchivioException Se il file non esiste, è illeggibile, danneggiato o semanticamente non valido.
      */
     public void importaArchivio(Path percorso) throws ArchivioException {
+        archivio.importaDaFile(percorso);
     }
 }
