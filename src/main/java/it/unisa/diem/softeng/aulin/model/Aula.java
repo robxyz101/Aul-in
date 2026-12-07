@@ -1,5 +1,7 @@
 package it.unisa.diem.softeng.aulin.model;
 
+import java.util.Locale;
+
 /**
  * @brief Rappresenta un'aula didattica o laboratorio prenotabile.
  *
@@ -53,9 +55,8 @@ public class Aula {
      * @throws ValidazioneException Se uno dei parametri non rispetta
      * i vincoli previsti.
      */
-    public Aula(String codice, String nome, Edificio edificio,
-                String piano, int capienza) {
-
+    public Aula(String codice, String nome, Edificio edificio, String piano, int capienza) {
+        assegnaCampi(codice, nome, edificio, piano, capienza);
     }
 
     /**
@@ -79,9 +80,8 @@ public class Aula {
      * @throws ValidazioneException Se almeno un parametro non rispetta
      * i vincoli previsti. Lo stato precedente rimane invariato.
      */
-    public void modifica(String codice, String nome, Edificio edificio,
-                         String piano, int capienza) {
-
+    public void modifica(String codice, String nome, Edificio edificio, String piano, int capienza) {
+        assegnaCampi(codice, nome, edificio, piano, capienza);
     }
 
     /**
@@ -93,7 +93,7 @@ public class Aula {
      * alla soglia richiesta, false altrimenti.
      */
     public boolean haCapienzaSufficiente(int capienzaMinima) {
-        return false;
+        return capienza >= capienzaMinima;
     }
 
     /**
@@ -106,7 +106,7 @@ public class Aula {
     }
 
     /**
-     * @brief Restituisce la denominazione descrittiva dell'aula.
+     * @brief Restituisce il nominativo dell'aula.
      *
      * @return Nome dell'aula.
      */
@@ -124,7 +124,7 @@ public class Aula {
     }
 
     /**
-     * @brief Restituisce il piano in cui è situata l'aula.
+     * @brief Restituisce il piano o il livello in cui è situata l'aula.
      *
      * @return Piano dell'aula.
      */
@@ -170,7 +170,7 @@ public class Aula {
      */
     @Override
     public int hashCode() {
-        return 0;
+        return codice.toUpperCase().hashCode();
     }
 
     /**
@@ -182,4 +182,44 @@ public class Aula {
     public String toString() {
         return codice;
     }
+
+    /**
+     * Valida tutti i campi e solo dopo li assegna, così un errore lascia l'oggetto invariato.
+     * Viene richiamato dal costruttore e da modifica(), in quanto la logica è la stessa.
+     * 
+     * @see Aula()
+     * @see modifica()
+     * 
+     * @throws ValidazioneException se un campo non è valido
+     */
+    private void assegnaCampi(String codice, String nome, Edificio edificio, String piano, int capienza){
+        String c = Formati.formattaStringa(codice).toUpperCase();
+        String n = Formati.formattaStringa(nome);
+        String p = Formati.formattaStringa(piano);
+
+        if (c.isEmpty()) {
+            throw new ValidazioneException("codice", "Il codice dell'aula è obbligatorio.");
+        }
+        if (!Formati.isCodiceAulaValido(c)) {
+            throw new ValidazioneException("codice", "Il codice deve contenere da 2 a 15 caratteri tra lettere, cifre e trattino.");
+        }
+        if (n.isEmpty()) {
+            throw new ValidazioneException("nome", "Il nome dell'aula è obbligatorio.");
+        }
+        if (edificio == null) {
+            throw new ValidazioneException("edificio", "Selezionare l'edificio dell'aula tra quelli registrati.");
+        }
+        if (p.isEmpty()) {
+            throw new ValidazioneException("piano", "Il piano dell'aula è obbligatorio.");
+        }
+        if (capienza <= 0) {
+            throw new ValidazioneException("capienza", "La capienza deve essere un numero intero maggiore di zero.");
+        }
+        this.codice = c;
+        this.nome = n;
+        this.edificio = edificio;
+        this.piano = p;
+        this.capienza = capienza;
+    }
+
 }

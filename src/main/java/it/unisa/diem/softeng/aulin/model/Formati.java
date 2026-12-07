@@ -35,7 +35,7 @@ public final class Formati {
      */
     public static boolean isCodiceAulaValido(String codice) {
         if(codice == null)
-            throw new ValidazioneException(codice, "Il codice aula non può essere nullo.");
+            throw new ValidazioneException("codice", "Il codice aula non può essere nullo.");
         return CODICE_AULA.matcher(codice).matches();
     }
 
@@ -50,7 +50,7 @@ public final class Formati {
      */
     public static boolean isEmailValida(String email) {
         if(email == null)
-            throw new ValidazioneException(email, "La mail non può essere nulla.");
+            throw new ValidazioneException("mail", "La mail non può essere nulla.");
         return EMAIL.matcher(email).matches();
     }
 
@@ -65,7 +65,7 @@ public final class Formati {
      */
     public static String formattaStringa(String stringa) {
         if(stringa == null)
-            throw new ValidazioneException(stringa, "La stringa non può essere nulla.");
+            throw new ValidazioneException("stringa", "La stringa non può essere nulla.");
         return stringa.trim();
     }
 }
