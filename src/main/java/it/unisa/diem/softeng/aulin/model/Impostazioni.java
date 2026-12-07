@@ -20,8 +20,7 @@ public class Impostazioni {
      * @post isNotificheAttive() == true
      * @post getModalitaVisualizzazione() == ModalitaVisualizzazione.NORMALE
      */
-    public Impostazioni() {
-    }
+    public Impostazioni() {}
 
     /**
      * @brief Costruisce le impostazioni con i parametri specificati.
@@ -38,7 +37,7 @@ public class Impostazioni {
      */
     public Impostazioni(boolean notificheAttive, ModalitaVisualizzazione modalitaVisualizzazione) {
         this.notificheAttive = notificheAttive;
-        this.modalitaVisualizzazione = modalitaVisualizzazione;
+        setModalitaVisualizzazione(modalitaVisualizzazione);
     }
 
     /**
@@ -82,6 +81,9 @@ public class Impostazioni {
      * @throws ValidazioneException Se modalita è null.
      */
     public void setModalitaVisualizzazione(ModalitaVisualizzazione modalita) {
+        if (modalita == null){
+            throw  new ValidazioneException("modalitaVisualizzazione", "La modalità di visualizzazione è obbligatoria.");
+        }
         this.modalitaVisualizzazione = modalita;
     }
 }
