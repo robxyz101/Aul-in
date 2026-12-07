@@ -14,12 +14,14 @@ import java.util.regex.Pattern;
  */
 public final class Formati {
     private static final Pattern CODICE_AULA = Pattern.compile("^[A-Za-z0-9-]{2,15}$");
-    private static final Pattern EMAIL = Pattern.compile("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$");
+    private static final Pattern EMAIL = Pattern.compile(
+        "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$");
 
     /**
      * @brief Costruttore privato per impedire l'istanziazione della classe di utilità.
      */
     private Formati() {
+        throw new AssertionError("Classe non istanziabile.");
     }
 
     /**
@@ -32,7 +34,9 @@ public final class Formati {
      * @throws ValidazioneException Se codice è null.
      */
     public static boolean isCodiceAulaValido(String codice) {
-        return false;
+        if(codice == null)
+            throw new ValidazioneException(codice, "Il codice aula non può essere nullo.");
+        return CODICE_AULA.matcher(codice).matches();
     }
 
     /**
@@ -45,7 +49,9 @@ public final class Formati {
      * @throws ValidazioneException Se email è null.
      */
     public static boolean isEmailValida(String email) {
-        return false;
+        if(email == null)
+            throw new ValidazioneException(email, "La mail non può essere nulla.");
+        return EMAIL.matcher(email).matches();
     }
 
     /**
@@ -58,6 +64,8 @@ public final class Formati {
      * @throws ValidazioneException Se stringa è null.
      */
     public static String formattaStringa(String stringa) {
-        return stringa;
+        if(stringa == null)
+            throw new ValidazioneException(stringa, "La stringa non può essere nulla.");
+        return stringa.trim();
     }
 }
