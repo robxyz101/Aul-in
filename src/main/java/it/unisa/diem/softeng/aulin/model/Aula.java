@@ -19,7 +19,9 @@ package it.unisa.diem.softeng.aulin.model;
  * @see Prenotazione
  * @see Edificio
  */
+
 public class Aula {
+
     private String codice;
     private String nome;
     private Edificio edificio;
@@ -148,7 +150,12 @@ public class Aula {
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if(this == o)
+            return true;
+        if(!(o instanceof Aula))
+            return false;
+        Aula other = (Aula) o;
+        return this.codice.equalsIgnoreCase(other.codice);
     }
 
     /**
