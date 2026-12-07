@@ -60,12 +60,8 @@ public final class Formati {
      * @param[in] stringa Testo da normalizzare.
      *
      * @return La stringa normalizzata.
-     *
-     * @throws ValidazioneException Se stringa è null.
      */
     public static String formattaStringa(String stringa) {
-        if(stringa == null)
-            throw new ValidazioneException("stringa", "La stringa non può essere nulla.");
-        return stringa.trim();
+        return stringa == null ? "" : stringa.trim();
     }
 }
