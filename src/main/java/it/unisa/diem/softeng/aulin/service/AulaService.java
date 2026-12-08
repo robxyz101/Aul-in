@@ -2,6 +2,7 @@ package it.unisa.diem.softeng.aulin.service;
 
 import it.unisa.diem.softeng.aulin.model.Aula;
 import it.unisa.diem.softeng.aulin.model.Edificio;
+import it.unisa.diem.softeng.aulin.model.Formati;
 import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
@@ -23,6 +24,7 @@ import java.util.List;
  * @see RiferimentoPendenteException
  */
 public class AulaService {
+
     private final ArchivioDati archivio;
 
     /**
@@ -108,11 +110,56 @@ public class AulaService {
     /**
      * @brief Restituisce l'elenco completo di tutte le aule registrate nell'archivio.
      *
-     * @return Lista delle aule presenti nell'archivio (vuota se non ve ne sono).
+     * @return Lista delle aule presenti nell'archivio (vuota se non ve ne sono), ordinate per nome.
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public List<Aula> getTutteAule() {
         return null;
     }
+
+
+    /**
+     * Verifica che non sia presente in archivio un'Aula uguale a quella passata come parametro.
+     * 
+     * @throws ValidazioneException se esiste già un'Aula con lo stesso codice in archivio.
+     */
+    private void verificaUnicità(Aula candidato){
+        if(archivio.getAule().contains(candidato)){
+            throw new ValidazioneException("codice", "Esiste già un'aula con questo codice."); 
+        }
+    }
+
+    /**
+     * Trova un'Aula in archivio ricercandola per Codice.
+     * 
+     * @throws ValidazioneException se non esiste alcun Aula con quel Codice in archivio.
+     */
+    private Aula trovaAula(String codice){
+        String c = Formati.formattaStringa(codice);
+        for (Aula a : archivio.getAule()){
+            if (a.getCodice().equalsIgnoreCase(c))
+                return a;
+        }
+        throw new ValidazioneException("codice", "L'aula " + codice + " non è registrata.");
+    }
+
+    /**
+     * Verifica che l'edificio passato come parametro al costruttore di aula e al metodo modifica() 
+     * sia registrato in archivio e ne restituisce l'istanza condivisa.
+     *
+     * @throws ValidazioneException se l'edificio è nullo o non è registrato in archivio.
+     */
+    private Edificio trovaEdificioRegistrato(Edificio edificio) {
+        if (edificio == null) 
+            throw new ValidazioneException("edificio", "Selezionare un edificio registrato.");
+
+        for (Edificio e : archivio.getEdifici()) {
+            if (e.equals(edificio))
+                return e;
+        }
+        
+        throw new ValidazioneException("edificio", "L'edificio " + edificio.getNome() + " non è registrato.");
+    }
+
 }
