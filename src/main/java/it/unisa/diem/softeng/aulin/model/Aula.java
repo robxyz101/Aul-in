@@ -174,11 +174,11 @@ public class Aula {
     /**
      * @brief Restituisce il testo con cui l'aula è mostrata negli elenchi dell'interfaccia.
      *
-     * @return Il codice dell'aula.
+     * @return Il nominativo dell'aula.
      */
     @Override
     public String toString() {
-        return codice;
+        return nome;
     }
 
     /**
