@@ -1,7 +1,5 @@
 package it.unisa.diem.softeng.aulin.model;
 
-import java.util.Locale;
-
 /**
  * @brief Rappresenta un'aula didattica o laboratorio prenotabile.
  *
@@ -215,6 +213,7 @@ public class Aula {
         if (capienza <= 0) {
             throw new ValidazioneException("capienza", "La capienza deve essere un numero intero maggiore di zero.");
         }
+        
         this.codice = c;
         this.nome = n;
         this.edificio = edificio;

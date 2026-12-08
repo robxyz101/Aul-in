@@ -25,13 +25,13 @@ public class Edificio {
      * @throws ValidazioneException Se nome è nullo o vuoto.
      */
     public Edificio(String nome) {
-
+        assegnaCampi(nome);
     }
 
     /**
      * @brief Restituisce il nome dell'edificio.
      *
-     * @return Nome dell'edificio privo di spazi superflui.
+     * @return Nome dell'edificio.
      */
     public String getNome() {
         return nome;
@@ -40,6 +40,9 @@ public class Edificio {
     /**
      * @brief Aggiorna il nome dell'edificio verificando le invarianti.
      *
+     * Contiene la stessa logica del metodo modifica() delle altre entità del package model,
+     * ma agisce sull'unico campo di Edificio.
+     * 
      * @param[in] nome Nuovo nome dell'edificio.
      *
      * @pre nome != null && !nome.trim().isEmpty()
@@ -49,7 +52,7 @@ public class Edificio {
      * @throws ValidazioneException Se nome è nullo o vuoto (lo stato precedente resta invariato).
      */
     public void setNome(String nome) {
-        this.nome = nome;
+        assegnaCampi(nome);
     }
 
     /**
@@ -61,7 +64,12 @@ public class Edificio {
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if(this == o)
+            return true;
+        if(!(o instanceof Edificio))
+            return false;
+        Edificio other = (Edificio) o;
+        return this.nome.equalsIgnoreCase(other.nome);
     }
 
     /**
@@ -73,7 +81,7 @@ public class Edificio {
      */
     @Override
     public int hashCode() {
-        return 0;
+        return nome.toLowerCase().hashCode();
     }
 
     /**
@@ -85,4 +93,23 @@ public class Edificio {
     public String toString() {
         return nome;
     }
+
+    /**
+     * Valida i campi e solo dopo li assegna, così un errore lascia l'oggetto invariato.
+     * Viene richiamato dal costruttore e da setNome(), in quanto la logica è la stessa.
+     * 
+     * @see Edificio()
+     * @see setNome()
+     * 
+     * @throws ValidazioneException se un campo non è valido
+     */
+    private void assegnaCampi(String nome){
+        String n = Formati.formattaStringa(nome);
+
+        if (n.isEmpty()) 
+            throw new ValidazioneException("nome", "Il nome dell'edificio è obbligatorio.");
+
+        this.nome = n;
+    }
+
 }
