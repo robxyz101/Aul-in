@@ -1,5 +1,6 @@
 package it.unisa.diem.softeng.aulin.model;
 
+import java.util.Locale;
 /**
  * @brief Rappresenta un docente titolare o richiedente di prenotazioni.
  *
@@ -34,7 +35,7 @@ public class Docente {
      * @throws ValidazioneException Se la mail è malformata o uno dei campi è nullo/vuoto.
      */
     public Docente(String mail, String nome, String cognome) {
-
+        assegnaCampi(mail, nome, cognome);
     }
 
     /**
@@ -53,9 +54,41 @@ public class Docente {
      * @throws ValidazioneException Se almeno un campo non è valido (lo stato resta invariato).
      */
     public void modifica(String mail, String nome, String cognome) {
-
+        assegnaCampi(mail, nome, cognome);
     }
 
+    
+    /**
+     * @brief Valida tutti i campi e solo dopo li assegna, così un errore lascia l'oggetto invariato.
+     * Viene richiamato dal costruttore e dal metodo modifica(), seguono la stessa logica.
+     * 
+     * @see Docente()
+     * @see modifica()
+     *
+     * @throws ValidazioneException se un campo è vuoto o l' e-mail non è valida.
+     */
+    private void assegnaCampi (String mail, String nome, String cognome){
+        String e = Formati.formattaStringa(mail).toLowerCase(Locale.ROOT);
+        String n = Formati.formattaStringa(nome);
+        String c = Formati.formattaStringa(cognome);
+        if(e.isEmpty()){
+            throw new ValidazioneException("email", "L'e-mail istituzionale è obbligatoria.");
+        }
+        if(!Formati.isEmailValida(e)){
+            throw new ValidazioneException ("email", "L'e-mail \"" +e+ "\"non ha formato valido.");
+        }
+        if(n.isEmpty()){
+            throw new ValidazioneException("nome", "Il nome del docente è obbligatorio.");
+        }
+        if(c.isEmpty()){
+            throw new ValidazioneException("cognome", "Il cognome del docente è obbligatorio.");
+        }
+        this.mail = e;
+        this.nome = n;
+        this.cognome = c;
+    }
+    
+    
     /**
      * @brief Restituisce l'indirizzo mail del docente normalizzato in minuscolo.
      *
@@ -92,7 +125,14 @@ public class Docente {
      */
     @Override
     public boolean equals(Object o) {
-        return false;
+        if( this == o){
+            return true;
+        }
+        if(!(o instanceof Docente)){
+            return false;
+        }
+        Docente other = (Docente) o;
+        return this.mail.equalsIgnoreCase(other.mail);
     }
 
     /**
@@ -104,7 +144,7 @@ public class Docente {
      */
     @Override
     public int hashCode() {
-        return 0;
+        return mail.toLowerCase(Locale.ROOT).hashCode();
     }
 
     /**
