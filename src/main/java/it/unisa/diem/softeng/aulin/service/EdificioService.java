@@ -1,10 +1,18 @@
 package it.unisa.diem.softeng.aulin.service;
 
+import it.unisa.diem.softeng.aulin.model.Aula;
 import it.unisa.diem.softeng.aulin.model.Edificio;
+import it.unisa.diem.softeng.aulin.model.Formati;
+import it.unisa.diem.softeng.aulin.model.Prenotazione;
 import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
+
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.LinkedHashSet;
 
 /**
  * @brief Servizio applicativo per la gestione dell'anagrafica degli edifici.
@@ -23,6 +31,7 @@ import java.util.List;
  * @see RiferimentoPendenteException
  */
 public class EdificioService {
+
     private final ArchivioDati archivio;
 
     /**
@@ -54,7 +63,23 @@ public class EdificioService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public Edificio aggiungiEdificio(String nome) throws ArchivioException {
-        return null;
+        
+        Edificio nuovoEdificio = new Edificio(nome);
+        verificaUnicità(nuovoEdificio);
+
+        List<Edificio> vecchiaLista = archivio.getEdifici();
+        List<Edificio> nuovaLista = new ArrayList<>(vecchiaLista);
+
+        nuovaLista.add(nuovoEdificio);
+        archivio.setEdifici(nuovaLista);
+        try {
+            archivio.salva();
+        } catch(ArchivioException ex){
+            archivio.setEdifici(vecchiaLista);
+            throw ex;
+        }
+
+        return nuovoEdificio;
     }
 
     /**
@@ -73,10 +98,25 @@ public class EdificioService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public void modificaEdificio(String nomeOriginale, String nuovoNome) throws ArchivioException {
+        
+        Edificio edificio = trovaEdificio(nomeOriginale);
+        Edificio candidato = new Edificio(nuovoNome);
+
+        if(!edificio.equals(candidato)){
+            verificaUnicità(candidato);
+        }
+        edificio.setNome(nuovoNome);
+
+        try {
+            archivio.salva();
+        } catch(ArchivioException ex){
+            edificio.setNome(nomeOriginale);
+            throw ex;
+        }
     }
 
     /**
-     * @brief Elimina un edificio e, se prive di prenotazioni, le aule in esso contenute.
+     * @brief Elimina un edificio e tutte le sue aule, purché nessuna di esse abbia prenotazioni.
      *
      * Se almeno un'aula appartenente all'edificio è referenziata da prenotazioni nell'archivio,
      * la cancellazione viene bloccata riportando sia le prenotazioni sia le aule coinvolte.
@@ -94,16 +134,85 @@ public class EdificioService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public void eliminaEdificio(String nome) throws RiferimentoPendenteException, ArchivioException {
+        Edificio edificio = trovaEdificio(nome);
+        
+        List<Aula> auleEdificio = new ArrayList<>();
+        for (Aula a : archivio.getAule()){
+            if(a.getEdificio().equals(edificio))
+                auleEdificio.add(a);
+        }
+
+        List<Prenotazione> prenotazioniEdificio = new ArrayList<>();
+        Set<Aula> aulePrenotate = new LinkedHashSet<>();
+        for (Prenotazione p : archivio.getPrenotazioni()) {
+            if (auleEdificio.contains(p.getAula())) {
+                prenotazioniEdificio.add(p);
+                aulePrenotate.add(p.getAula());
+            }
+        }
+
+        if(!prenotazioniEdificio.isEmpty())
+            throw new RiferimentoPendenteException(prenotazioniEdificio, new ArrayList<>(aulePrenotate));
+
+        List<Edificio> vecchiEdifici = new ArrayList<>(archivio.getEdifici());
+        List<Aula> vecchieAule = new ArrayList<>(archivio.getAule());
+
+        List<Edificio> nuoviEdifici = new ArrayList<>(vecchiEdifici);
+        nuoviEdifici.remove(edificio);
+
+        List<Aula> nuoveAule = new ArrayList<>(vecchieAule);
+        nuoveAule.removeAll(auleEdificio);
+
+        archivio.setEdifici(nuoviEdifici);
+        archivio.setAule(nuoveAule);
+
+        try {
+            archivio.salva();
+        } catch (ArchivioException ex) {
+            archivio.setEdifici(vecchiEdifici);
+            archivio.setAule(vecchieAule);
+            throw ex;
+        }
+        
     }
 
     /**
      * @brief Restituisce l'elenco completo di tutti gli edifici registrati nell'archivio.
      *
-     * @return Lista degli edifici presenti nell'archivio (vuota se non ve ne sono).
+     * @return Lista degli edifici presenti nell'archivio (vuota se non ve ne sono), ordinata per nome.
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public List<Edificio> getTuttiEdifici() {
-        return null;
+        List<Edificio> lista = new ArrayList<>(archivio.getEdifici());
+        lista.sort(Comparator.comparing(Edificio::getNome, String.CASE_INSENSITIVE_ORDER));
+        return lista;
     }
+
+
+    /**
+     * Verifica che non sia presente in archivio un Edificio uguale a quello passato come parametro.
+     * 
+     * @throws ValidazioneException se esiste già un Edificio con lo stesso nome in archivio.
+     */
+    private void verificaUnicità(Edificio candidato){
+        if(archivio.getEdifici().contains(candidato)){
+            throw new ValidazioneException("nome", "Esiste già un edificio con questo nome."); 
+        }
+    }
+
+    /**
+     * Trova un Edificio in archivio ricercandolo per Nome.
+     * 
+     * @throws ValidazioneException se non esiste alcun Edificio con quel Nome in archivio.
+     */
+    private Edificio trovaEdificio(String nome){
+        String n = Formati.formattaStringa(nome);
+        for (Edificio e : archivio.getEdifici()){
+            if (e.getNome().equalsIgnoreCase(n))
+                return e;
+        }
+        throw new ValidazioneException("nome", "L'edificio " + nome + " non è registrato.");
+    }
+
 }
