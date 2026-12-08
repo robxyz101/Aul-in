@@ -38,10 +38,10 @@ public class RiferimentoPendenteException extends Exception {
      */
     public RiferimentoPendenteException(List<Prenotazione> prenotazioni, List<Aula> aule) {
         super("Impossibile completare l'eliminazione: esistono riferimenti pendenti nell'archivio.");
-        this.prenotazioniCollegate = prenotazioni == null
+        this.prenotazioniCollegate = (prenotazioni == null)
                 ? Collections.emptyList()
                 : Collections.unmodifiableList(new ArrayList<>(prenotazioni));
-        this.auleCollegate = aule == null
+        this.auleCollegate = (aule == null)
                 ? Collections.emptyList()
                 : Collections.unmodifiableList(new ArrayList<>(aule));
     }
@@ -54,7 +54,7 @@ public class RiferimentoPendenteException extends Exception {
      * @post Lo stato interno dell'eccezione non viene modificato.
      */
     public List<Prenotazione> getPrenotazioniCollegate() {
-        return prenotazioniCollegate;
+        return this.prenotazioniCollegate;
     }
 
     /**
@@ -65,6 +65,6 @@ public class RiferimentoPendenteException extends Exception {
      * @post Lo stato interno dell'eccezione non viene modificato.
      */
     public List<Aula> getAuleCollegate() {
-        return auleCollegate;
+        return this.auleCollegate;
     }
 }
