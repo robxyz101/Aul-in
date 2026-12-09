@@ -51,50 +51,13 @@ public class ArchivioFile implements ArchivioDati {
      * @post L'istanza è associata a @c percorsoFile e @c percorsoImpostazioni, pronta per il caricamento.
      */
     public ArchivioFile(Path percorsoFile, Path percorsoImpostazioni) {
+        //defensive programming
+        assert percorsoFile != null : "precondizione violata: percorso File null";
+        assert percorsoImpostazioni != null : "precondizione violata: percorso Impostazioni null";
         this.percorsoFile = percorsoFile;
         this.percorsoImpostazioni = percorsoImpostazioni;
     }
 
-    /**
-     * @brief Scrive il contenuto nel file di destinazione in modo atomico.
-     *
-     * Scrive prima su un file temporaneo nella stessa cartella e poi lo sostituisce alla destinazione
-     * con un'unica operazione, così che dopo una chiusura anomala il file precedente resti integro.
-     *
-     * @param[in] destinazione Percorso del file da scrivere.
-     * @param[in] contenuto Testo da salvare nel file.
-     *
-     * @pre destinazione != null && contenuto != null
-     *
-     * @post Il file di destinazione contiene esattamente contenuto; in caso di errore resta invariato.
-     *
-     * @throws ArchivioException Se la scrittura del file temporaneo o la sua sostituzione falliscono.
-     */
-    private void scriviAtomico(Path destinazione, String contenuto) throws ArchivioException {
-    }
-
-    /**
-     * @brief Ricostruisce i riferimenti tra le entità a partire dalle chiavi lette dal file.
-     *
-     * Risolve prima l'edificio di ogni aula e poi l'aula e il docente di ogni prenotazione.
-     * Un riferimento non risolvibile rende il file non valido.
-     *
-     * @param[in] radice Nodo radice del documento JSON letto dal file di archivio.
-     *
-     * @pre radice != null e docenti ed edifici sono già stati letti.
-     *
-     * @post Aule e prenotazioni in memoria fanno riferimento alle istanze di edifici, aule e docenti dell'archivio.
-     */
-    private void ricostruisciRiferimenti(JsonNode radice) {
-    }
-
-    /**
-     * @brief Allinea gli indici interni alla lista corrente delle prenotazioni.
-     *
-     * @post prenotazioniPerData, prenotazioniPerSerie e prenotazioniPerId contengono esattamente le prenotazioni in memoria.
-     */
-    private void ricostruisciIndici() {
-    }
 
     // --- Metodi pubblici di ArchivioDati (@Override) ---
 
@@ -135,7 +98,7 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public List<Aula> getAule() {
-        return null;
+        return Collections.unmodifiableList(aule);
     }
 
     /**
@@ -149,7 +112,9 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void setAule(List<Aula> aule) {
-
+        //defensive programming
+        assert aule != null : "precondizione violata: lista aule null";
+        this.aule = new ArrayList<>(aule);
     }
 
     /**
@@ -161,7 +126,7 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public List<Edificio> getEdifici() {
-        return null;
+        return Collections.unmodifiableList(edifici);
     }
 
     /**
@@ -175,7 +140,9 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void setEdifici(List<Edificio> edifici) {
-
+        //defensive programming
+        assert edifici != null : "precondizione violata: lista edifici null";
+        this.edifici = new ArrayList<>(edifici);
     }
 
     /**
@@ -187,7 +154,7 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public List<Prenotazione> getPrenotazioni() {
-        return null;
+        return Collections.unmodifiableList(prenotazioni);
     }
 
     /**
@@ -205,7 +172,10 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void setPrenotazioni(List<Prenotazione> prenotazioni) {
-
+        //defensive programming
+        assert prenotazioni != null : "precondizione violata: lista prenotazioni null";
+        this.prenotazioni = new ArrayList<>(prenotazioni);
+        ricostruisciIndici();
     }
 
     /**
@@ -213,31 +183,35 @@ public class ArchivioFile implements ArchivioDati {
      *
      * @param[in] id Identificativo UUID della prenotazione.
      *
-     * @return Optional contenente la prenotazione se presente, vuoto altrimenti.
-     *
-     * @pre id != null
+     * @return Optional contenente la prenotazione corrispondente, oppure vuoto se
+     * l'identificativo è null o non è presente in archivio.
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     @Override
     public Optional<Prenotazione> getPrenotazionePerId(String id) {
-        return Optional.empty();
+        if (id == null) 
+            return Optional.empty();
+        Prenotazione p = prenotazioniPerId.get(id);
+        return (p == null) ? Optional.empty() : Optional.of(p);
     }
 
     /**
      * @brief Restituisce tutte le prenotazioni in una specifica data usando l'indice per data.
      *
      * @param[in] data Giorno di interesse.
-     *
-     * @return Lista non modificabile delle prenotazioni presenti in quella data (vuota se nessuna).
-     *
-     * @pre data != null
+     * 
+     * @return Lista non modificabile delle prenotazioni presenti in quella data,
+     * oppure vuota se la data è null o non ci sono prenotazioni in quel giorno.
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     @Override
     public List<Prenotazione> getPrenotazioniPerData(LocalDate data) {
-        return null;
+        if (data == null)
+            return Collections.emptyList();
+        List<Prenotazione> lista = prenotazioniPerData.get(data);
+        return (lista == null) ? Collections.emptyList() : Collections.unmodifiableList(lista);
     }
 
     /**
@@ -298,7 +272,9 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void setImpostazioni(Impostazioni impostazioni) {
-
+        //defensive programming
+        assert impostazioni != null : "precondizione violata: impostazioni null";
+        this.impostazioni = impostazioni;
     }
 
     /**
@@ -384,5 +360,48 @@ public class ArchivioFile implements ArchivioDati {
     @Override
     public void importaDaFile(Path percorso) throws ArchivioException {
 
+    }
+
+
+
+    /**
+     * @brief Scrive il contenuto nel file di destinazione in modo atomico.
+     *
+     * Scrive prima su un file temporaneo nella stessa cartella e poi lo sostituisce alla destinazione
+     * con un'unica operazione, così che dopo una chiusura anomala il file precedente resti integro.
+     *
+     * @param[in] destinazione Percorso del file da scrivere.
+     * @param[in] contenuto Testo da salvare nel file.
+     *
+     * @pre destinazione != null && contenuto != null
+     *
+     * @post Il file di destinazione contiene esattamente contenuto; in caso di errore resta invariato.
+     *
+     * @throws ArchivioException Se la scrittura del file temporaneo o la sua sostituzione falliscono.
+     */
+    private void scriviAtomico(Path destinazione, String contenuto) throws ArchivioException {
+    }
+
+    /**
+     * @brief Ricostruisce i riferimenti tra le entità a partire dalle chiavi lette dal file.
+     *
+     * Risolve prima l'edificio di ogni aula e poi l'aula e il docente di ogni prenotazione.
+     * Un riferimento non risolvibile rende il file non valido.
+     *
+     * @param[in] radice Nodo radice del documento JSON letto dal file di archivio.
+     *
+     * @pre radice != null e docenti ed edifici sono già stati letti.
+     *
+     * @post Aule e prenotazioni in memoria fanno riferimento alle istanze di edifici, aule e docenti dell'archivio.
+     */
+    private void ricostruisciRiferimenti(JsonNode radice) {
+    }
+
+    /**
+     * @brief Allinea gli indici interni alla lista corrente delle prenotazioni.
+     *
+     * @post prenotazioniPerData, prenotazioniPerSerie e prenotazioniPerId contengono esattamente le prenotazioni in memoria.
+     */
+    private void ricostruisciIndici() {
     }
 }
