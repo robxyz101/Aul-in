@@ -4,7 +4,12 @@ import it.unisa.diem.softeng.aulin.model.Docente;
 import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
+import it.unisa.diem.softeng.aulin.model.Formati;
+import it.unisa.diem.softeng.aulin.model.Prenotazione;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 /**
  * @brief Servizio applicativo per la gestione dell'anagrafica dei docenti.
@@ -31,8 +36,13 @@ public class DocenteService {
      * @pre archivio != null
      *
      * @post Il servizio opera sull'archivio fornito.
+     * 
+     * @throws ValidazioneException Se l'archivio è null.
      */
     public DocenteService(ArchivioDati archivio) {
+        if(archivio == null){
+            throw new ValidazioneException ("Archivio", "L'archivio dati non può essere null.");
+        }
         this.archivio = archivio;
     }
 
@@ -55,7 +65,19 @@ public class DocenteService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public Docente aggiungiDocente(String email, String nome, String cognome) throws ArchivioException {
-        return null;
+        Docente nuovo = new Docente(email, nome, cognome);
+        verificaEmailLibera(nuovo.getMail(), null);
+        List<Docente> precedenti = archivio.getDocenti();
+        List<Docente> aggiornati = new ArrayList<>(precedenti);
+        aggiornati.add(nuovo);
+        archivio.setDocenti(aggiornati);
+        try{
+            archivio.salva();
+        } catch (ArchivioException e){
+            archivio.setDocenti(precedenti);
+            throw e;
+        }
+        return nuovo;
     }
 
     /**
@@ -108,5 +130,23 @@ public class DocenteService {
      */
     public List<Docente> getTuttiDocentiOrdinati() {
         return null;
+    }
+
+
+
+
+/**
+ * @brief Verifica che l'e-mail non sia associata a un altro docente.
+ * 
+ * @throws ValidazioneException se l'e-mail è già usata.
+ */
+
+    private void verificaEmailLibera(String email, Docente escluso) {
+        for (Docente d : archivio.getDocenti()) {
+            if (d != escluso && d.getMail().equalsIgnoreCase(email)) {
+                throw new ValidazioneException("email", "L'e-mail \"" + d.getMail() + "\" è già associata a "
+                        + d.getCognome() + " " + d.getNome() + ".");
+            }
+        }
     }
 }
