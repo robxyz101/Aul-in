@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox minWidth="440" spacing="14.0" styleClass="maschera" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1">
+    <padding><Insets bottom="18" left="18" right="18" top="18" /></padding>
+    <GridPane hgap="14" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="110" />
+            <ColumnConstraints minWidth="280" />
+        </columnConstraints>
+        <Label styleClass="etichetta-dettaglio" text="Data" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <Label fx:id="dettaglioData" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+        <Label styleClass="etichetta-dettaglio" text="Orario" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+        <Label fx:id="dettaglioOrario" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+        <Label styleClass="etichetta-dettaglio" text="Aula" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+        <Label fx:id="dettaglioAula" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+        <Label styleClass="etichetta-dettaglio" text="Edificio" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+        <Label fx:id="dettaglioEdificio" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+        <Label styleClass="etichetta-dettaglio" text="Docente" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+        <Label fx:id="dettaglioDocente" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+        <Label styleClass="etichetta-dettaglio" text="E-mail" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+        <Label fx:id="dettaglioEmail" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+        <Label styleClass="etichetta-dettaglio" text="Tipo attività" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+        <Label fx:id="dettaglioTipo" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+        <Label styleClass="etichetta-dettaglio" text="Denominazione" GridPane.columnIndex="0" GridPane.rowIndex="7" />
+        <Label fx:id="dettaglioDenominazione" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+        <Label styleClass="etichetta-dettaglio" text="Ricorrenza" GridPane.columnIndex="0" GridPane.rowIndex="8" />
+        <Label fx:id="dettaglioRicorrenza" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+      <rowConstraints>
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+      </rowConstraints>
+    </GridPane>
+    <HBox alignment="CENTER">
+        <Button fx:id="pulsanteChiudi" cancelButton="true" defaultButton="true" styleClass="pulsante-primario" text="Chiudi" />
+    </HBox>
+</VBox>
