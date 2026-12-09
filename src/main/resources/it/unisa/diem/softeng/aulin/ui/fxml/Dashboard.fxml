@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="10.0" styleClass="sezione" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unisa.diem.softeng.aulin.ui.DashboardController">
+
+    <FlowPane alignment="CENTER_LEFT" hgap="10" styleClass="barra-filtri" vgap="8">
+        <HBox alignment="CENTER_LEFT" spacing="6">
+            <Label text="Vista" />
+            <ComboBox fx:id="campoPeriodo" prefWidth="130" />
+        </HBox>
+        <DatePicker fx:id="campoRiferimento" prefWidth="135" />
+        <HBox alignment="CENTER_LEFT" spacing="6">
+            <Label text="Aula" />
+            <ComboBox fx:id="filtroAula" prefWidth="150" promptText="Tutte" />
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="6">
+            <Label text="Edificio" />
+            <ComboBox fx:id="filtroEdificio" prefWidth="150" />
+        </HBox>
+        <Button mnemonicParsing="true" onAction="#filtra" styleClass="pulsante-primario" text="_Filtra" />
+    </FlowPane>
+
+    <Label fx:id="titoloPeriodo" styleClass="titolo-pannello" />
+    <Label fx:id="messaggioInformativo" styleClass="messaggio-informativo" wrapText="true" />
+
+    <ScrollPane fx:id="areaVista" fitToWidth="false" styleClass="area-vista" VBox.vgrow="ALWAYS" />
+
+    <HBox alignment="CENTER_LEFT" spacing="14">
+        <Label styleClass="cella-stato,stato-libera" text="Libera" />
+        <Label styleClass="cella-stato,stato-occupata" text="Occupata" />
+        <Label styleClass="testo-secondario" text="Fai clic su una prenotazione per aprirne il dettaglio." />
+    </HBox>
+</VBox>
