@@ -37,6 +37,8 @@ public class ImpostazioniService {
      * @post Il servizio opera sull'archivio fornito.
      */
     public ImpostazioniService(ArchivioDati archivio) {
+        //defensive programming
+        assert archivio != null : "precondizione violata: archivio null";
         this.archivio = archivio;
     }
 
