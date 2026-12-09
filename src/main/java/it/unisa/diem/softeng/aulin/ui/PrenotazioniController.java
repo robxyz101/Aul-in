@@ -8,6 +8,7 @@ import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.service.EsitoInvio;
 import it.unisa.diem.softeng.aulin.service.PrenotazioneService;
 import it.unisa.diem.softeng.aulin.service.RicercaService;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -22,8 +23,11 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.CheckBoxTableCell;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
@@ -187,7 +191,59 @@ public class PrenotazioniController {
      */
     @FXML
     public void initialize() {
-        
+        if (sezioneInizializzata) {
+            return;
+        }
+        sezioneInizializzata = true;
+
+        //Orario
+        colonnaData.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getData().format(FORMATO_DATA)));
+        colonnaOrario.setCellValueFactory(c -> new SimpleStringProperty(orario(c.getValue())));
+
+        //Campi aula, docente, tipologia e denominazione
+        colonnaAula.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getAula().getNome()
+                + " (" + c.getValue().getAula().getEdificio().getNome() + ")"));
+        colonnaDocente.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDocente().toString()));
+        colonnaTipo.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTipologia().toString()));
+        colonnaDenominazione.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDenominazione()));
+
+        //Checkbox per la ricorrenza
+        colonnaRicorrenza.setCellValueFactory(c -> new SimpleBooleanProperty(c.getValue().isRicorrente()));
+        colonnaRicorrenza.setCellFactory(CheckBoxTableCell.forTableColumn(colonnaRicorrenza));
+
+        List<Aula> aule = ricercaService.cercaAule(null, null);
+        List<Docente> docenti = ricercaService.cercaDocenti("");
+        filtroAula.setItems(FXCollections.observableArrayList(aule));
+        filtroAula.setButtonCell(PrenotazioniController.<Aula>cellaFiltro("Tutte"));
+        filtroDocente.setItems(FXCollections.observableArrayList(docenti));
+        filtroDocente.setButtonCell(PrenotazioniController.<Docente>cellaFiltro("Tutti"));
+
+        pulsanteModifica.disableProperty().bind(tabella.getSelectionModel().selectedItemProperty().isNull());
+        pulsanteCancella.disableProperty().bind(tabella.getSelectionModel().selectedItemProperty().isNull());
+
+        boolean anagraficheMinime = !aule.isEmpty() && !docenti.isEmpty();
+        pulsanteNuova.setDisable(!anagraficheMinime);
+        avvisoAnagrafiche.setVisible(!anagraficheMinime);
+        avvisoAnagrafiche.setManaged(!anagraficheMinime);
+
+        tabella.setRowFactory(t -> {
+            TableRow<Prenotazione> riga = new TableRow<>();
+            riga.setOnMouseClicked(e -> {
+                if (e.getClickCount() == 2 && !riga.isEmpty()) {
+                    apriMaschera(riga.getItem());
+                }
+            });
+            return riga;
+        });
+
+        tabella.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.DELETE) {
+                cancellaSelezionata();
+            } else if (e.getCode() == KeyCode.ENTER) {
+                modificaSelezionata();
+            }
+        });
+        applicaFiltri();
     }
 
     /**
@@ -200,7 +256,32 @@ public class PrenotazioniController {
      */
     @FXML
     public void applicaFiltri() {
-        
+        try {
+            LocalDate dal = leggiData(filtroDal, "daData");
+            LocalDate al = leggiData(filtroAl, "aData");
+
+            Aula aula = filtroAula.getValue();
+            Docente docente = filtroDocente.getValue();
+
+            List<Prenotazione> risultato = ricercaService.filtraPrenotazioni(
+                    aula == null ? null : aula.getCodice(), docente == null ? null : docente.getMail(), dal, al);
+            boolean filtriAttivi = aula != null || docente != null || dal != null || al != null;
+
+            segnapostoTabella.setText(filtriAttivi ? "Nessuna prenotazione corrisponde ai filtri indicati." : "Nessuna prenotazione presente.");
+            tabella.setItems(FXCollections.observableArrayList(risultato));
+            // gli oggetti modificati restano gli stessi: senza refresh le celle mostrerebbero i valori precedenti
+            tabella.refresh();
+
+            // conteggio in basso a destra: "x di X prenotazioni" con i filtri, "X prenotazioni" senza;
+            // il totale è richiesto all'archivio solo se i filtri riducono l'elenco
+            int totale = filtriAttivi ? ricercaService.filtraPrenotazioni(null, null, null, null).size()
+                    : risultato.size();
+            String nome = totale == 1 ? " prenotazione" : " prenotazioni";
+            conteggioPrenotazioni.setText(risultato.size() == totale
+                    ? totale + nome : risultato.size() + " di " + totale + nome);
+        } catch (ValidazioneException e) {
+            dialoghi.errore(GestoreErrori.messaggioPer(e));
+        }
     }
 
     /**
@@ -210,7 +291,13 @@ public class PrenotazioniController {
      */
     @FXML
     public void azzeraFiltri() {
-        
+        filtroAula.setValue(null);
+        filtroDocente.setValue(null);
+        filtroDal.setValue(null);
+        filtroDal.getEditor().clear();
+        filtroAl.setValue(null);
+        filtroAl.getEditor().clear();
+        applicaFiltri();
     }
 
     /**
@@ -223,7 +310,7 @@ public class PrenotazioniController {
      */
     @FXML
     public void nuovaPrenotazione() {
-        
+        apriMaschera();
     }
 
     /**
@@ -236,7 +323,10 @@ public class PrenotazioniController {
      */
     @FXML
     public void modificaSelezionata() {
-        
+        Prenotazione selezionata = tabella.getSelectionModel().getSelectedItem();
+        if (selezionata != null) {
+            apriMaschera(selezionata);
+        }
     }
 
     /**
@@ -252,7 +342,41 @@ public class PrenotazioniController {
      */
     @FXML
     public void cancellaSelezionata() {
-        
+        Prenotazione p = tabella.getSelectionModel().getSelectedItem();
+        if (p == null) {
+            return;
+        }
+        Callable<EsitoInvio> operazione;
+        if (p.isRicorrente()) {
+            Optional<Integer> scelta = dialoghi.scegli(
+                    "La prenotazione appartiene a una serie. Che cosa si vuole cancellare?",
+                    "Solo questa occorrenza", "Questa e le successive", "Intera serie");
+            if (!scelta.isPresent()) {
+                return;
+            }
+            switch (scelta.get()) {
+                case 0:
+                    operazione = () -> prenotazioneService.cancellaSingolaOccorrenza(p.getId());
+                    break;
+                case 1:
+                    operazione = () -> prenotazioneService.cancellaOccorrenzeFuture(p.getId());
+                    break;
+                default:
+                    operazione = () -> prenotazioneService.cancellaInteraSerie(p.getIdSerie());
+            }
+        } else {
+            if (!dialoghi.conferma("Cancellare la prenotazione del " + p.getData().format(FORMATO_DATA)
+                    + " (" + orario(p) + ", aula " + p.getAula().getCodice() + ", " + p.getDenominazione() + ")?")) {
+                return;
+            }
+            operazione = () -> prenotazioneService.cancellaSingolaOccorrenza(p.getId());
+        }
+        EsecutoreInBackground.esegui(operazione,
+                esito -> {
+                    applicaFiltri();
+                    mostraEsito(esito);
+                },
+                errore -> dialoghi.errore(GestoreErrori.messaggioPer(errore)));
     }
 
 
