@@ -107,7 +107,7 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public List<Docente> getDocenti() {
-        return null;
+        return Collections.unmodifiableList(docenti);
     }
 
     /**
@@ -121,7 +121,9 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void setDocenti(List<Docente> docenti) {
-
+        //defensive programming
+        assert docenti != null : "precondizione violata: lista docenti null";
+        this.docenti = new ArrayList<>(docenti);
     }
 
     /**

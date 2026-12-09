@@ -44,6 +44,8 @@ public class EdificioService {
      * @post Il servizio opera sull'archivio fornito.
      */
     public EdificioService(ArchivioDati archivio) {
+        //defensive programming
+        assert archivio != null : "precondizione violata: archivio null";
         this.archivio = archivio;
     }
 

@@ -37,12 +37,10 @@ public class DocenteService {
      *
      * @post Il servizio opera sull'archivio fornito.
      * 
-     * @throws ValidazioneException Se l'archivio è null.
      */
     public DocenteService(ArchivioDati archivio) {
-        if(archivio == null){
-            throw new ValidazioneException ("Archivio", "L'archivio dati non può essere null.");
-        }
+        //defensive programming
+        assert archivio != null : "precondizione violata: archivio null";
         this.archivio = archivio;
     }
 

@@ -37,6 +37,8 @@ public class AulaService {
      * @post Il servizio opera sull'archivio fornito.
      */
     public AulaService(ArchivioDati archivio) {
+        //defensive programming
+        assert archivio != null : "precondizione violata: archivio null";
         this.archivio = archivio;
     }
 

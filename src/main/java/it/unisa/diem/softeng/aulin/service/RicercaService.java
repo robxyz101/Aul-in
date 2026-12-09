@@ -37,6 +37,8 @@ public class RicercaService {
      * @post Il servizio opera sull'archivio fornito.
      */
     public RicercaService(ArchivioDati archivio) {
+        //defensive programming
+        assert archivio != null : "precondizione violata: archivio null";
         this.archivio = archivio;
     }
 
