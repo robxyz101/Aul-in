@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Locale;
 
 /**
  * @brief Servizio applicativo per la gestione dell'anagrafica dei docenti.
@@ -99,7 +100,20 @@ public class DocenteService {
      */
     public void modificaDocente(String emailOriginale, String nuovaEmail,
                                 String nuovoNome, String nuovoCognome) throws ArchivioException {
+        Docente docente = trova(emailOriginale);
+        verificaEmailLibera(Formati.formattaStringa(nuovaEmail).toLowerCase(Locale.ROOT), docente);
+        String vecchiaEmail = docente.getMail();
+        String vecchioNome = docente.getNome();
+        String vecchioCognome = docente.getCognome();
+        docente.modifica(nuovaEmail, nuovoNome, nuovoCognome);
+        try{
+            archivio.salva();
+        } catch (ArchivioException e){
+            docente.modifica(vecchiaEmail, vecchioNome, vecchioCognome);
+            throw e;
+        }
     }
+    
 
     /**
      * @brief Elimina un docente dall'archivio se non risultano prenotazioni a lui associate.
@@ -117,6 +131,26 @@ public class DocenteService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public void eliminaDocente(String email) throws RiferimentoPendenteException, ArchivioException {
+        Docente docente = trova(email);
+        List<Prenotazione> collegate = new ArrayList<>();
+        for(Prenotazione p : archivio.getPrenotazioni()){
+            if(p.getDocente() == docente){
+                collegate.add(p);
+            }
+        }
+        if(!collegate.isEmpty()){
+            throw new RiferimentoPendenteException(collegate, Collections.emptyList());
+        }
+        List<Docente> precedenti = archivio.getDocenti();
+        List<Docente> aggiornati = new ArrayList <>(precedenti);
+        aggiornati.remove(docente);
+        archivio.setDocenti(aggiornati);
+        try{
+            archivio.salva();
+        } catch (ArchivioException e) {
+            archivio.setDocenti(precedenti);
+            throw e;
+        }
     }
 
     /**
@@ -127,14 +161,40 @@ public class DocenteService {
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public List<Docente> getTuttiDocentiOrdinati() {
-        return null;
+        List<Docente> elenco = new ArrayList<>(archivio.getDocenti());
+        elenco.sort(Comparator.comparing(Docente::getCognome, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(Docente::getNome,String.CASE_INSENSITIVE_ORDER));
+        return elenco;
     }
 
-
+    /**
+     * 
+     * @param email e-mail del docente
+     * 
+     * @return il docente registrato con quellla e-mail
+     * 
+     * @throws ValidazioneException se il docente non è registrato
+     */
+    
+    private Docente trova(String email){
+        String e = Formati.formattaStringa(email);
+        for(Docente d : archivio.getDocenti()){
+            if(d.getMail().equalsIgnoreCase(e)){
+                return d;
+            }
+        }
+        throw new ValidazioneException ("email", "Il docente \"" + e + "\" non è registrato." );
+    }
+    
+    
+    
 
 
 /**
  * @brief Verifica che l'e-mail non sia associata a un altro docente.
+ * 
+ * @param email email da verificare
+ * @param escluso docente da non considerare (quello in modifica)
  * 
  * @throws ValidazioneException se l'e-mail è già usata.
  */
