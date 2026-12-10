@@ -184,7 +184,19 @@ public class DocentiController {
      */
     @FXML
     public void eliminaSelezionato() {
-        
+        Docente d = tabella.getSelectionModel().getSelectedItem();
+        if (d == null || !dialoghi.conferma("Eliminare il docente " + d.getCognome() + " " + d.getNome()
+                + " (" + d.getMail() + ")?")) {
+            return;
+        }
+        String email = d.getMail();
+        EsecutoreInBackground.esegui(() -> {
+            docenteService.eliminaDocente(email);
+            return null;
+        }, r -> {
+            cerca();
+            dialoghi.informa("Operazione completata", "Il docente è stato eliminato.");
+        }, errore -> dialoghi.errore(GestoreErrori.messaggioPer(errore)));
     }
 
     /**
@@ -211,4 +223,68 @@ public class DocentiController {
     private void apriMaschera(Docente d) {
         
     }
+
+/**
+     * @brief Esegue in background il salvataggio della maschera: se riesce chiude la finestra, aggiorna l'elenco e mostra l'esito; in caso di errore la finestra resta aperta.
+     *
+     * @param finestra   finestra della maschera
+     * @param operazione operazione del servizio
+     * @param esito      messaggio di esito
+     */
+    private void esegui(Stage finestra, Callable<Void> operazione, String esito) {
+        Button salva = pulsanteSalva;
+        salva.setDisable(true);
+        EsecutoreInBackground.esegui(operazione,
+                r -> {
+                    finestra.close();
+                    cerca();
+                    dialoghi.informa("Operazione completata", esito);
+                },
+                errore -> {
+                    salva.setDisable(false);
+                    mostraErroreMaschera(errore);
+                });
+    }
+
+    /**
+     * @return i controlli della maschera, indicizzati per nome del campo
+     */
+    private Map<String, Node> campiMaschera() {
+        Map<String, Node> campi = new HashMap<>();
+        campi.put("email", campoEmail);
+        campi.put("nome", campoNome);
+        campi.put("cognome", campoCognome);
+        return campi;
+    }
+
+    /**
+     * @brief Evidenzia il campo errato e il vincolo violato, oppure mostra l'errore in una finestra di dialogo.
+     *
+     * @param errore eccezione lanciata dall'operazione
+     */
+    private void mostraErroreMaschera(Exception errore) {
+        if (errore instanceof ValidazioneException) {
+            ValidazioneException v = (ValidazioneException) errore;
+            Node campo = campiMaschera().get(GestoreErrori.campoErrato(v));
+            if (campo != null) {
+                campo.getStyleClass().add("campo-errato");
+                campo.requestFocus();
+            }
+            messaggioErrore.setText(GestoreErrori.messaggioPer(v));
+        } else {
+            messaggioErrore.setText("");
+            dialoghi.errore(GestoreErrori.messaggioPer(errore));
+        }
+    }
+
+    /**
+     * @brief Rimuove l'evidenziazione dei campi errati e il messaggio di errore.
+     */
+    private void pulisciErrori() {
+        for (Node campo : campiMaschera().values()) {
+            campo.getStyleClass().removeAll("campo-errato");
+        }
+        messaggioErrore.setText("");
+    }
 }
+
