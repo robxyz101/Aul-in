@@ -2,6 +2,9 @@ package it.unisa.diem.softeng.aulin.ui;
 
 import it.unisa.diem.softeng.aulin.service.ImpostazioniService;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
+import java.util.List;
 
 /**
  * @brief Controller del banner superiore di configurazione iniziale.
@@ -18,6 +21,11 @@ import javafx.fxml.FXML;
 public class ConfigurazioneInizialeController {
     private final ImpostazioniService impostazioniService;
     private Runnable apriImpostazioni;
+    
+    @FXML
+    private Pane banner;
+    @FXML
+    private Label dettaglioBanner;
 
     /**
      * @brief Costruisce il controller del banner di configurazione iniziale.
@@ -54,7 +62,14 @@ public class ConfigurazioneInizialeController {
      * @post Il banner è visibile se e solo se manca almeno un'anagrafica minima.
      */
     public void aggiornaStato() {
-
+        List<String> mancanti = impostazioniService.getAnagraficheMancanti();
+        boolean visibile = !mancanti.isEmpty();
+        banner.setVisible(visibile);
+        banner.setManaged(visibile);
+        if (visibile){
+                dettaglioBanner.setText("Inserisci almeno " + String.join(", ", mancanti)
+                    + ", oppure carica un archivio.");
+        }
     }
 
     /**
@@ -66,6 +81,9 @@ public class ConfigurazioneInizialeController {
      */
     @FXML
     private void vaiAImpostazioni() {
-
+        if (apriImpostazioni != null){
+            apriImpostazioni.run();
+        }
     }
 }
+
