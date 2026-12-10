@@ -69,17 +69,18 @@ public class ImpostazioniServiceTest {
 
     @Test
     public void testGetAnagraficheMancanti1(){
-        assertEquals(Arrays.asList("1 edificio", "1 aula", "1 docente"), service.getAnagraficheMancanti());
+        assertEquals(Arrays.asList("1 Edificio", "1 Aula", "1 Docente"), service.getAnagraficheMancanti());
     }
 
     @Test
     public void testGetAnagraficheMancanti2(){
         //inserito un edificio, restano mancanti aula e docente
         archivio.setEdifici(Collections.singletonList(f4));
-        assertEquals(Arrays.asList("1 aula", "1 docente"), service.getAnagraficheMancanti());
+        assertEquals(Arrays.asList("1 Aula", "1 Docente"), service.getAnagraficheMancanti());
     }
 
     @Test
+
     public void testGetAnagraficheMancanti3(){
         //con almeno un edificio, un'aula e un docente non manca alcuna anagrafica
         archivio.setEdifici(Collections.singletonList(f4));
