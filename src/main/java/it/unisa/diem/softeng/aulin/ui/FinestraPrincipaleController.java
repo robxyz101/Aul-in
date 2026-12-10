@@ -1,7 +1,19 @@
 package it.unisa.diem.softeng.aulin.ui;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.Pane;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 import javafx.util.Callback;
+
+import java.io.IOException;
+import java.util.Arrays;
 
 /**
  * @brief Controller della finestra principale e della navigazione tra le sezioni.
@@ -18,6 +30,27 @@ import javafx.util.Callback;
 public class FinestraPrincipaleController {
     private final Callback<Class<?>, Object> fabbricaController;
     private ConfigurazioneInizialeController bannerController;
+
+    @FXML
+    private BorderPane root;
+    @FXML
+    private Pane contenuto;
+    @FXML
+    private Pane areaBanner;
+    @FXML
+    private Label titoloSezione;
+    @FXML
+    private Button menuDashboard;
+    @FXML
+    private Button menuPrenotazioni;
+    @FXML
+    private Button menuEdifici;
+    @FXML
+    private Button menuAule;
+    @FXML
+    private Button menuDocenti;
+    @FXML
+    private Button menuImpostazioni;
 
     /**
      * @brief Costruisce il controller della finestra principale.
@@ -42,7 +75,8 @@ public class FinestraPrincipaleController {
      */
     @FXML
     public void initialize() {
-        
+        caricaBanner("fxml/ConfigurazioneIniziale.fxml");
+        mostraPrenotazioni();
     }
 
     /**
@@ -52,7 +86,8 @@ public class FinestraPrincipaleController {
      */
     @FXML
     public void mostraPrenotazioni() {
-        
+        caricaVista("fxml/Prenotazioni.fxml");
+        evidenzia(menuPrenotazioni, "Prenotazioni");
     }
 
     /**
@@ -62,7 +97,8 @@ public class FinestraPrincipaleController {
      */
     @FXML
     public void mostraAule() {
-        
+        caricaVista("fxml/Aule.fxml");
+        evidenzia(menuAule, "Aule");
     }
 
     /**
@@ -72,7 +108,8 @@ public class FinestraPrincipaleController {
      */
     @FXML
     public void mostraDocenti() {
-        
+        caricaVista("fxml/Docenti.fxml");
+        evidenzia(menuDocenti, "Docenti");
     }
 
     /**
@@ -82,7 +119,8 @@ public class FinestraPrincipaleController {
      */
     @FXML
     public void mostraEdifici() {
-        
+        caricaVista("fxml/Edifici.fxml");
+        evidenzia(menuEdifici, "Edifici");
     }
 
     /**
@@ -92,7 +130,8 @@ public class FinestraPrincipaleController {
      */
     @FXML
     public void mostraDashboard() {
-        
+        caricaVista("fxml/Dashboard.fxml");
+        evidenzia(menuDashboard, "Dashboard");
     }
 
     /**
@@ -102,7 +141,8 @@ public class FinestraPrincipaleController {
      */
     @FXML
     public void mostraImpostazioni() {
-        
+        caricaVista("fxml/Impostazioni.fxml");
+        evidenzia(menuImpostazioni, "Impostazioni");
     }
 
     /**
@@ -117,7 +157,19 @@ public class FinestraPrincipaleController {
      * @post La vista caricata sostituisce il contenuto precedente dell'area centrale.
      */
     private void caricaVista(String fxml) {
-        
+        FXMLLoader loader = new FXMLLoader(FinestraPrincipaleController.class.getResource(fxml));
+
+        loader.setControllerFactory(fabbricaController);
+
+        try {
+            Parent vista = loader.load();
+            contenuto.getChildren().setAll(vista);
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossibile caricare la vista " + fxml, e);
+        }
+        if (bannerController != null) {
+            bannerController.aggiornaStato();
+        }
     }
 
     /**
@@ -133,6 +185,39 @@ public class FinestraPrincipaleController {
      * @post @c bannerController è inizializzato e il banner è inserito nell'intestazione della finestra.
      */
     private void caricaBanner(String fxml) {
-        
+        FXMLLoader loader = new FXMLLoader(FinestraPrincipaleController.class.getResource(fxml));
+
+        loader.setControllerFactory(fabbricaController);
+
+        try {
+            Node banner = loader.load();
+            areaBanner.getChildren().setAll(banner);
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossibile caricare il banner " + fxml, e);
+        }
+
+        bannerController = loader.getController();
+        bannerController.setApriImpostazioni(this::mostraImpostazioni);
+    }
+
+    /**
+     * @brief Evidenzia la voce di menu della sezione mostrata e ne aggiorna il titolo.
+     *
+     * @param voce   voce di menu della sezione
+     * @param titolo nome della sezione
+     */
+    private void evidenzia(Button voce, String titolo) {
+        for (Button b : Arrays.asList(menuDashboard, menuPrenotazioni, menuEdifici, menuAule, menuDocenti,
+                menuImpostazioni)) {
+            b.getStyleClass().remove("voce-menu-attiva");
+        }
+
+        voce.getStyleClass().add("voce-menu-attiva");
+        titoloSezione.setText(titolo);
+
+        Window finestra = root.getScene() == null ? null : root.getScene().getWindow();
+        if (finestra instanceof Stage) {
+            ((Stage) finestra).setTitle("Aul-In – " + titolo);
+        }
     }
 }
