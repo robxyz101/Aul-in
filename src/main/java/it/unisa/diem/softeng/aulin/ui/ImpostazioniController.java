@@ -1,8 +1,18 @@
 package it.unisa.diem.softeng.aulin.ui;
 
+import it.unisa.diem.softeng.aulin.model.Impostazioni;
 import it.unisa.diem.softeng.aulin.model.ModalitaVisualizzazione;
 import it.unisa.diem.softeng.aulin.service.ImpostazioniService;
 import javafx.fxml.FXML;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.Toggle;
+import javafx.scene.control.ToggleGroup;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
+import java.io.File;
+import java.time.LocalDate;
 
 /**
  * @brief Controller della sezione Impostazioni.
@@ -21,6 +31,21 @@ public class ImpostazioniController {
     private final ImpostazioniService impostazioniService;
     private final GestoreTema gestoreTema;
     private final Dialoghi dialoghi;
+
+    @FXML
+    private ToggleGroup gruppoModalita;
+    @FXML
+    private RadioButton radioNormale;
+    @FXML
+    private RadioButton radioHighContrast;
+    @FXML
+    private RadioButton radioEyeRest;
+    @FXML
+    private CheckBox campoNotifiche;
+    @FXML
+    private Label statoNotifiche;
+    @FXML
+    private Label messaggioEsito;
 
     /**
      * @brief Costruisce il controller della sezione Impostazioni.
@@ -51,7 +76,19 @@ public class ImpostazioniController {
      */
     @FXML
     public void initialize() {
-        
+        radioNormale.setUserData(ModalitaVisualizzazione.NORMALE);
+        radioHighContrast.setUserData(ModalitaVisualizzazione.HIGH_CONTRAST);
+        radioEyeRest.setUserData(ModalitaVisualizzazione.EYE_REST);
+
+        aggiornaControlli();
+
+        gruppoModalita.selectedToggleProperty().addListener((o, vecchio, nuovo) -> {
+            if (nuovo != null) {
+                cambiaModalita((ModalitaVisualizzazione) nuovo.getUserData());
+            }
+        });
+
+        campoNotifiche.selectedProperty().addListener((o, vecchio, nuovo) -> attivaNotifiche(nuovo));
     }
 
     /**
@@ -68,7 +105,19 @@ public class ImpostazioniController {
      * @post Il tema è applicato alla scena principale e salvato su file delle impostazioni salvo errori di I/O.
      */
     public void cambiaModalita(ModalitaVisualizzazione modalita) {
+        if (modalita == gestoreTema.getModalitaCorrente() &&
+                modalita == impostazioniService.getImpostazioni().getModalitaVisualizzazione()) {
+            return;
+        }
 
+        gestoreTema.applica(modalita);
+
+        EsecutoreInBackground.esegui(() -> {
+            impostazioniService.aggiornaModalitaVisualizzazione(modalita);
+            return null;
+        }, risultato -> esito("Impostazioni salvate: modalità " + modalita + " attiva.", false),
+                errore -> esito("La modalità " + modalita + " è attiva per questa sessione, ma non è stato possibile "
+                        + "memorizzarla. " + GestoreErrori.messaggioPer(errore), true));
     }
 
     /**
@@ -82,7 +131,21 @@ public class ImpostazioniController {
      * @post Lo stato delle notifiche è aggiornato e comunicato all'operatore.
      */
     public void attivaNotifiche(boolean attive) {
-        
+        if (attive == impostazioniService.getImpostazioni().isNotificheAttive()) {
+            return;
+        }
+
+        EsecutoreInBackground.esegui(() -> {
+            impostazioniService.aggiornaNotificheAttive(attive);
+            return null;
+        }, r -> {
+            aggiornaStatoNotifiche();
+            esito("Impostazioni salvate.", false);
+        }, errore -> {
+            aggiornaStatoNotifiche();
+            esito("La scelta sulle notifiche vale per questa sessione, ma non è stato possibile memorizzarla. "
+                    + GestoreErrori.messaggioPer(errore), true);
+        });
     }
 
     /**
@@ -97,7 +160,35 @@ public class ImpostazioniController {
      */
     @FXML
     public void caricaArchivio() {
+        FileChooser selettore = new FileChooser();
 
+        selettore.setTitle("Carica archivio da file");
+        selettore.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("Archivio Aul-In (*.json)", "*.json"),
+                new FileChooser.ExtensionFilter("Tutti i file", "*.*"));
+        File file = selettore.showOpenDialog(finestra());
+
+        if (file == null) {
+            return;
+        }
+
+        if (!impostazioniService.isArchivioVuoto() &&
+                !dialoghi.conferma("Il caricamento sostituirà tutti i dati "
+                + "presenti (edifici, aule, docenti e prenotazioni) con quelli del file \""
+                + file.getName() + "\". Le impostazioni non cambiano. Continuare?")) {
+            return;
+        }
+
+        EsecutoreInBackground.esegui(() -> {
+            impostazioniService.importaArchivio(file.toPath());
+            return null;
+        }, risultato -> {
+            esito("Archivio caricato da \"" + file.getName() + "\".", false);
+            dialoghi.informa("Archivio caricato", "L'archivio è stato caricato dal file \"" + file.getName() + "\".");
+        }, errore -> {
+            esito("Archivio non caricato.", true);
+            dialoghi.errore(GestoreErrori.messaggioPer(errore) + "\n\nL'archivio corrente non è stato modificato.");
+        });
     }
 
     /**
@@ -112,6 +203,68 @@ public class ImpostazioniController {
      */
     @FXML
     public void creaBackup() {
-        
+        FileChooser selettore = new FileChooser();
+
+        selettore.setTitle("Crea backup dell'archivio");
+        selettore.setInitialFileName("aulin-backup-" + LocalDate.now() + ".json");
+        selettore.getExtensionFilters().add(new FileChooser.ExtensionFilter("Archivio Aul-In (*.json)", "*.json"));
+
+        File file = selettore.showSaveDialog(finestra());
+
+        if (file == null) {
+            return;
+        }
+
+        EsecutoreInBackground.esegui(() -> {
+            impostazioniService.esportaBackup(file.toPath());
+            return null;
+        }, risultato -> esito("Backup creato in \"" + file.getAbsolutePath() + "\".", false),
+                errore -> {
+                    esito("Backup non creato.", true);
+                    dialoghi.errore(GestoreErrori.messaggioPer(errore));
+                });
+    }
+
+    /**
+     * @brief Allinea i controlli della pagina alle impostazioni correnti.
+     */
+    private void aggiornaControlli() {
+        Impostazioni impostazioni = impostazioniService.getImpostazioni();
+        for (Toggle t : gruppoModalita.getToggles()) {
+            if (t.getUserData() == impostazioni.getModalitaVisualizzazione()) {
+                gruppoModalita.selectToggle(t);
+            }
+        }
+        campoNotifiche.setSelected(impostazioni.isNotificheAttive());
+        aggiornaStatoNotifiche();
+    }
+
+    /**
+     * @brief Mostra lo stato corrente dell'invio delle notifiche.
+     */
+    private void aggiornaStatoNotifiche() {
+        statoNotifiche.setText(
+                impostazioniService.getImpostazioni().isNotificheAttive()
+                ? "Stato corrente: attivo (valore predefinito)."
+                : "Stato corrente: disattivato.");
+    }
+
+    /**
+     * @brief Mostra il messaggio di esito sotto le impostazioni.
+     *
+     * @param testo  testo del messaggio
+     * @param errore true se il messaggio segnala un errore
+     */
+    private void esito(String testo, boolean errore) {
+        messaggioEsito.setText(testo);
+        messaggioEsito.getStyleClass().removeAll("messaggio-successo", "messaggio-errore");
+        messaggioEsito.getStyleClass().add(errore ? "messaggio-errore" : "messaggio-successo");
+    }
+
+    /**
+     * @return la finestra principale, proprietaria delle finestre di scelta dei file
+     */
+    private Window finestra() {
+        return messaggioEsito.getScene() == null ? null : messaggioEsito.getScene().getWindow();
     }
 }
