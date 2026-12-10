@@ -2,13 +2,21 @@ package it.unisa.diem.softeng.aulin.service;
 
 import it.unisa.diem.softeng.aulin.model.Aula;
 import it.unisa.diem.softeng.aulin.model.Docente;
+import it.unisa.diem.softeng.aulin.model.Formati;
 import it.unisa.diem.softeng.aulin.model.Prenotazione;
 import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Locale;
+import java.util.Set;
+import java.util.HashSet;
+
+
 
 /**
  * @brief Servizio applicativo di sola lettura per ricerche, disponibilità aule, filtri e viste per periodo.
@@ -26,6 +34,11 @@ import java.util.Optional;
 public class RicercaService {
 
     private final ArchivioDati archivio;
+    
+    private static final Comparator<Prenotazione> PER_DATA_E_ORA =
+                Comparator.comparing(Prenotazione::getData)
+                        .thenComparing(Prenotazione::getOrarioInizio)
+                        .thenComparing(p -> p.getAula().getCodice());
 
     /**
      * @brief Costruisce il servizio di ricerca iniettando l'archivio dati.
@@ -55,7 +68,16 @@ public class RicercaService {
      * @post Nessun dato dell'archivio viene modificato.
      */
     public List<Docente> cercaDocenti(String query) {
-        return null;
+        String q = (query == null ? " " : Formati.formattaStringa(query)).toLowerCase(Locale.ROOT);
+        List<Docente> risultato = new ArrayList<>();
+        for (Docente d : archivio.getDocenti()) {
+            if (q.isEmpty() || d.getCognome().toLowerCase(Locale.ROOT).contains(q) || d.getMail().contains(q)) {
+                risultato.add(d);
+            }
+        }
+        risultato.sort(Comparator.comparing(Docente::getCognome, String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(Docente::getNome, String.CASE_INSENSITIVE_ORDER));
+        return risultato;
     }
 
     /**
@@ -77,8 +99,20 @@ public class RicercaService {
      * @throws ValidazioneException Se capienzaMinima è valorizzata con un valore <= 0.
      */
     public List<Aula> cercaAule(String query, Integer capienzaMinima) {
-        return null;
-    }
+        String q = (query == null ? " " : Formati.formattaStringa(query).toLowerCase(Locale.ROOT));
+        List<Aula> risultato = new ArrayList<>();
+        for(Aula a : archivio.getAule()){
+            boolean ok = (q.isEmpty() || a.getNome().toLowerCase(Locale.ROOT).contains(q)
+                    || a.getCodice().toLowerCase(Locale.ROOT).contains(q))
+                    &&(capienzaMinima == null || a.haCapienzaSufficiente(capienzaMinima));
+            if(ok){
+                risultato.add(a);
+            }
+        }
+        risultato.sort(Comparator.comparing(Aula::getCodice));
+        return risultato;
+        }
+    
 
     /**
      * @brief Individua tutte le aule libere in una specifica data e fascia oraria che rispettano i filtri facoltativi.
@@ -103,7 +137,25 @@ public class RicercaService {
      */
     public List<Aula> trovaAuleDisponibili(LocalDate data, LocalTime inizio, LocalTime fine,
                                            Integer capienzaMin, String edificio) {
-        return null;
+        verificaFascia(data, inizio, fine);
+        Set<Aula> occupate = new HashSet<>();
+        for(Prenotazione p : archivio.getPrenotazioniPerData(data)){
+            if(siSovrappone(p, inizio, fine)){
+                occupate.add(p.getAula());
+            }
+        }
+        String ed = (edificio == null ? " " : Formati.formattaStringa(edificio));
+        List<Aula> libere = new ArrayList<>();
+        for(Aula a : archivio.getAule()){
+            boolean ok =!occupate.contains(a)
+                    && (capienzaMin == null || a.haCapienzaSufficiente(capienzaMin))
+                    &&(ed.isEmpty() || a.getEdificio().getNome().equalsIgnoreCase(ed));
+            if(ok){
+                libere.add(a);
+            }
+        }
+        libere.sort(Comparator.comparing(Aula::getCodice));
+        return libere;
     }
 
     /**
@@ -130,7 +182,8 @@ public class RicercaService {
      */
     public Optional<Aula> proponiAulaOttimale(LocalDate data, LocalTime inizio, LocalTime fine,
                                               int capienzaRichiesta, String edificio) {
-        return Optional.empty();
+        return trovaAuleDisponibili(data, inizio, fine, capienzaRichiesta,edificio).stream()
+                .min(Comparator.comparingInt(Aula::getCapienza).thenComparing(Aula::getCodice));
     }
 
     /**
@@ -155,7 +208,15 @@ public class RicercaService {
      */
     public List<Prenotazione> trovaOccupazioniAula(String codiceAula, LocalDate data,
                                                    LocalTime inizio, LocalTime fine) {
-        return null;
+        verificaFascia(data, inizio, fine);
+        String c = Formati.formattaStringa(codiceAula);
+        List<Prenotazione> occupazioni = new ArrayList<>();
+        for (Prenotazione p : archivio.getPrenotazioniPerData(data)){
+            if(p.getAula().getCodice().equalsIgnoreCase(c) && siSovrappone(p, inizio, fine)){
+                occupazioni.add(p);
+            }
+        }
+        return occupazioni;
     }
 
     /**
@@ -204,4 +265,48 @@ public class RicercaService {
                                                         String codiceAula, String edificio) {
         return null;
     }
+
+
+
+/*Metodi privati*/
+
+/**
+ * 
+ * @param data
+ * @param inizio
+ * @param fine 
+ * 
+ * @brief Verifica che data e orari siano indicati e che la fine segua l'inizio.
+ * 
+ * @throws ValidazioneException se la fascia non è valida.
+ */
+    private static void verificaFascia(LocalDate data, LocalTime inizio, LocalTime fine){
+    if(data == null){
+        throw new ValidazioneException("data", "Indicare la data.");
+    }
+    if(inizio == null){
+        throw new ValidazioneException ("orarioInizio", "Indicare l'ora di inizio.");
+    }
+    if(fine == null){
+       throw new ValidazioneException ("orarioFine", "Indicare l'ora di fine."); 
+    }
+    if(!fine.isAfter(inizio)){
+        throw new ValidazioneException ("orarioFine", "L'ora di fine deve essere successiva all'ora di inizio.");
+    }
 }
+    
+    
+    /**
+     * 
+     * @param p prenotazione
+     * @param inizio inizio della fascia
+     * @param fine fine della fascia
+     * 
+     * @return true se la prenotazione ha un tratto in comune con la fascia
+     */
+    private static boolean siSovrappone(Prenotazione p, LocalTime inizio, LocalTime fine){
+        return p.getOrarioInizio().isBefore(fine) && inizio.isBefore(p.getOrarioFine());
+    }
+    
+}
+    
