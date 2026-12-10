@@ -3,9 +3,14 @@ package it.unisa.diem.softeng.aulin.service;
 import it.unisa.diem.softeng.aulin.model.Aula;
 import it.unisa.diem.softeng.aulin.model.Edificio;
 import it.unisa.diem.softeng.aulin.model.Formati;
+import it.unisa.diem.softeng.aulin.model.Prenotazione;
 import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioDati;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -64,7 +69,24 @@ public class AulaService {
      */
     public Aula aggiungiAula(String codice, String nome, Edificio edificio,
                              String piano, int capienza) throws ArchivioException {
-        return null;
+
+        Edificio edificioRegistrato = trovaEdificioRegistrato(edificio);
+        Aula nuovaAula = new Aula(codice, nome, edificioRegistrato, piano, capienza);
+        verificaUnicità(nuovaAula);
+
+        List<Aula> vecchiaLista = archivio.getAule();
+        List<Aula> nuovaLista = new ArrayList<>(vecchiaLista);
+
+        nuovaLista.add(nuovaAula);
+        archivio.setAule(nuovaLista);
+        try {
+            archivio.salva();
+        } catch(ArchivioException ex){
+            archivio.setAule(vecchiaLista);
+            throw ex;
+        }
+
+        return nuovaAula;
     }
 
     /**
@@ -89,6 +111,26 @@ public class AulaService {
      */
     public void modificaAula(String codiceOriginale, String codice, String nome,
                              Edificio edificio, String piano, int capienza) throws ArchivioException {
+        
+        Aula aula = trovaAula(codiceOriginale);
+        Edificio edificioRegistrato = trovaEdificioRegistrato(edificio);       
+        Aula candidato = new Aula(codice, nome, edificioRegistrato, piano, capienza);
+
+        if(!aula.equals(candidato)){
+            verificaUnicità(candidato);
+        }
+        String nomeOriginale = aula.getNome();
+        Edificio edificioOriginale = aula.getEdificio();
+        String pianoOriginale = aula.getPiano();
+        int capienzaOriginale = aula.getCapienza();
+        aula.modifica(codice, nome, edificioRegistrato, piano, capienza);
+
+        try {
+            archivio.salva();
+        } catch(ArchivioException ex){
+            aula.modifica(codiceOriginale, nomeOriginale, edificioOriginale, pianoOriginale, capienzaOriginale);
+            throw ex;
+        }
     }
 
     /**
@@ -107,6 +149,28 @@ public class AulaService {
      * @throws ArchivioException Se il salvataggio dell'archivio fallisce.
      */
     public void eliminaAula(String codice) throws RiferimentoPendenteException, ArchivioException {
+        Aula aula = trovaAula(codice);
+
+        List<Prenotazione> prenotazioniAula = new ArrayList<>();
+        for(Prenotazione p : archivio.getPrenotazioni()){
+            if(p.getAula().equals(aula))
+                prenotazioniAula.add(p);
+        }
+
+        if(!prenotazioniAula.isEmpty())
+            throw new RiferimentoPendenteException(prenotazioniAula, Collections.emptyList());
+
+        List<Aula> vecchieAule = new ArrayList<>(archivio.getAule());
+        List<Aula> nuoveAule = new ArrayList<>(vecchieAule);
+        nuoveAule.remove(aula);
+
+        archivio.setAule(nuoveAule);
+        try {
+            archivio.salva();
+        } catch (ArchivioException ex) {
+            archivio.setAule(vecchieAule);
+            throw ex;
+        }
     }
 
     /**
@@ -117,7 +181,9 @@ public class AulaService {
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     public List<Aula> getTutteAule() {
-        return null;
+        List<Aula> lista = new ArrayList<>(archivio.getAule());
+        lista.sort(Comparator.comparing(Aula::getNome, String.CASE_INSENSITIVE_ORDER));
+        return lista;
     }
 
 
