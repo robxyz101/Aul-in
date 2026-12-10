@@ -240,7 +240,29 @@ public class RicercaService {
      */
     public List<Prenotazione> filtraPrenotazioni(String codiceAula, String emailDocente,
                                                  LocalDate daData, LocalDate aData) {
-        return null;
+        if (daData != null && aData != null && aData.isBefore(daData)) {
+            throw new ValidazioneException("aData",
+                    "La data finale dell'intervallo precede quella iniziale: il filtro non è stato applicato.");
+        }
+        List<Prenotazione> base;
+        if (daData != null || aData != null) {
+            base = archivio.getPrenotazioniPerPeriodo(daData != null ? daData : LocalDate.MIN,
+                    aData != null ? aData : LocalDate.MAX);
+        } else {
+            base = archivio.getPrenotazioni();
+        }
+        String aula = (codiceAula == null ? "" : Formati.formattaStringa(codiceAula));
+        String docente = (emailDocente == null ? "" : Formati.formattaStringa(emailDocente));
+        List<Prenotazione> risultato = new ArrayList<>();
+        for (Prenotazione p : base) {
+            boolean ok = (aula.isEmpty() || p.getAula().getCodice().equalsIgnoreCase(aula))
+                    && (docente.isEmpty() || p.getDocente().getMail().equalsIgnoreCase(docente));
+            if (ok) {
+                risultato.add(p);
+            }
+        }
+        risultato.sort(PER_DATA_E_ORA);
+        return risultato;
     }
 
     /**
@@ -263,11 +285,19 @@ public class RicercaService {
      */
     public List<Prenotazione> getPrenotazioniPerPeriodo(LocalDate daData, LocalDate aData,
                                                         String codiceAula, String edificio) {
-        return null;
+        String aula = (codiceAula == null ? " " : Formati.formattaStringa(codiceAula));
+        String ed = (edificio == null ? " " : Formati.formattaStringa(edificio));
+        List<Prenotazione> risultato = new ArrayList<>();
+        for(Prenotazione p : archivio.getPrenotazioniPerPeriodo(daData, aData)){
+            boolean ok = (aula.isEmpty() || p.getAula().getCodice().equalsIgnoreCase(aula))
+                    && (ed.isEmpty() || p.getAula().getEdificio().getNome().equalsIgnoreCase(ed));
+            if(ok){
+                risultato.add(p);
+            }
+        }
+        risultato.sort(PER_DATA_E_ORA);
+        return risultato;
     }
-
-
-
 /*Metodi privati*/
 
 /**
