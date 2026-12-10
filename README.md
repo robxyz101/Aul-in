@@ -32,6 +32,7 @@ Progetto del corso di **Ingegneria del Software** – Università degli Studi di
 - [Requisiti di sistema](#requisiti-di-sistema)
 - [Comandi principali](#comandi-principali)
 - [Dati e configurazione](#dati-e-configurazione)
+- [Configurazione delle notifiche e-mail](#configurazione-delle-notifiche-e-mail)
 - [Stato del progetto](#stato-del-progetto)
 
 
@@ -62,24 +63,37 @@ Progetto del corso di **Ingegneria del Software** – Università degli Studi di
 ```
 Aul-in/
 ├── docs/
-│   ├── requisiti/          # Documento di specifica dei requisiti (SRS)
-│   └── progettazione/      # Documento di progettazione (SDD)
+│   ├── requisiti/                          # Documento di specifica dei requisiti (SRS)
+│   └── progettazione/                      # Documento di progettazione (SDD)
 ├── src/
-│   └── main/java/it/unisa/diem/softeng/aulin/
-│       ├── model/
-│       ├── storage/
-│       ├── service/
-│       ├── ui/
-│       └── Main.java
-├── Doxyfile                # Configurazione di Doxygen
-├── pom.xml                 # Configurazione di Maven
+│   ├── main/
+│   │   ├── java/it/unisa/diem/softeng/aulin/
+│   │   │   ├── model/                      # Entità del dominio e loro validazione
+│   │   │   ├── storage/                    # Persistenza dell'archivio su file JSON
+│   │   │   ├── service/                    # Logica applicativa e notifiche
+│   │   │   ├── ui/                         # Interfaccia grafica JavaFX
+│   │   │   └── Main.java                   # Punto di ingresso dell'applicazione
+│   │   └── resources/it/unisa/diem/softeng/aulin/
+│   │       ├── service/                    # Modello HTML delle e-mail di notifica
+│   │       └── ui/
+│   │           ├── fxml/                   # Viste delle sezioni e delle maschere
+│   │           ├── css/                    # Foglio di stile di base e temi di visualizzazione
+│   │           └── icone/                  # Icona dell'applicazione
+│   └── test/java/it/unisa/diem/softeng/aulin/
+│       ├── model/                          # Test delle entità
+│       ├── service/                        # Test dei servizi applicativi
+│       └── storage/                        # Test della persistenza su file
+├── .gitignore                              # File esclusi dal controllo di versione
+├── Doxyfile                                # Configurazione di Doxygen
+├── pom.xml                                 # Configurazione di Maven
+├── smtp.properties.esempio                 # Modello di configurazione SMTP, senza credenziali
 └── README.md
 ```
 ---
 ## Requisiti di sistema
 
 
-- **JDK 8 con JavaFX incluso**, ad esempio Oracle JDK 8 oppure una distribuzione OpenJDK 8 con JavaFX (come Azul Zulu FX o Liberica Full). Il `pom.xml` non dichiara dipendenze JavaFX, perché JavaFX è fornito dal JDK.
+- **JDK 8 con JavaFX incluso**, ad esempio Oracle JDK 8 oppure una distribuzione OpenJDK 8 con JavaFX. Il `pom.xml` non dichiara dipendenze JavaFX, perché JavaFX è fornito dal JDK.
 - **Apache Maven 3** o superiore.
 - **Doxygen**, facoltativo, solo per generare la documentazione del codice.
 
@@ -93,9 +107,47 @@ Il sistema è eseguibile su Windows, macOS e Linux.
 Tutti i comandi vanno eseguiti dalla cartella principale del repository.
 
 
+**Download del repository**
+```bash
+git clone https://github.com/robxyz101/Aul-in.git
+cd Aul-in
+```
+
+
+**Verifica dell'ambiente**: entrambi i comandi devono indicare Java 1.8.
+```bash
+java -version
+mvn -version
+```
+
+
 **Compilazione**
 ```bash
 mvn compile
+```
+
+
+**Esecuzione degli unit test**
+```bash
+mvn test
+```
+
+
+**Avvio dell'applicazione dai sorgenti**
+```bash
+mvn compile exec:java
+```
+
+
+**Creazione del pacchetto eseguibile**: produce `target/aulin-1.0.jar` e copia le librerie necessarie in `target/lib/`.
+```bash
+mvn package
+```
+
+
+**Avvio del pacchetto eseguibile**: il file `.jar` deve restare nella stessa cartella di `lib/`.
+```bash
+java -jar target/aulin-1.0.jar
 ```
 
 
@@ -132,6 +184,48 @@ L'applicazione salva i propri dati nella cartella `.aulin` della home dell'utent
 
 
 ---
+## Configurazione delle notifiche e-mail
+
+
+Le notifiche ai docenti vengono inviate solo se nella cartella `~/.aulin` è presente il file `smtp.properties`. Il file contiene le credenziali del server di posta, quindi **non fa parte del repository**: nel repository è presente soltanto il modello `smtp.properties.esempio`, con valori segnaposto.
+
+
+**1. Creare la cartella `.aulin`**, se non esiste ancora, e copiarvi il modello.
+
+Windows (PowerShell):
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.aulin"
+Copy-Item smtp.properties.esempio "$HOME\.aulin\smtp.properties"
+```
+
+macOS e Linux:
+```bash
+mkdir -p ~/.aulin
+cp smtp.properties.esempio ~/.aulin/smtp.properties
+```
+
+
+**2. Inserire le credenziali.** Aprire `~/.aulin/smtp.properties` con un editor di testo e sostituire `placeholder@gmail.com` con l'indirizzo mail dell'account di Aul-In, e `PLACEHOLDER_PASSWORD` con la password per le app dell'account di Aul-In, senza spazi. Le credenziali verrano comunicate dal gruppo in privato.
+
+
+**3. Verificare le altre chiavi.**
+
+| Chiave                        | Significato                                                        |
+|-------------------------------|--------------------------------------------------------------------|
+| `mail.smtp.host`              | Server SMTP (`smtp.gmail.com`).                                     |
+| `mail.smtp.port`              | Porta del server (`587`).                                           |
+| `mail.smtp.auth`              | Autenticazione richiesta (`true`).                                  |
+| `mail.smtp.starttls.enable`   | Connessione cifrata con STARTTLS (`true`).                          |
+| `mail.smtp.ssl.protocols`     | Protocollo di cifratura (`TLSv1.2`).                                |
+| `mail.smtp.user`              | Indirizzo mail dell'account usato per l'invio.                           |
+| `aulin.smtp.password`         | Password per le app dell'account.                                   |
+| `aulin.mittente`              | Nome e indirizzo mostrati come mittente delle notifiche.            |
+
+
+**4. Avviare l'applicazione.** All'avvio Aul-In legge `smtp.properties` e invia le notifiche a ogni conferma, modifica o cancellazione di una prenotazione. Le notifiche si possono disattivare in qualsiasi momento dalla sezione Impostazioni.
+
+
+---
 ## Stato del progetto
 
 
@@ -141,12 +235,3 @@ L'applicazione salva i propri dati nella cartella `.aulin` della home dell'utent
 | Design                            | Completata    |
 | Design di dettaglio               | Completata    |
 | Implementazione e unit testing    | In corso      |
-
-
-Le classi sono attualmente **scheletri documentati con Doxygen**: il progetto compila, ma l'interfaccia grafica non è ancora operativa.
-
-
-
-
-
-
