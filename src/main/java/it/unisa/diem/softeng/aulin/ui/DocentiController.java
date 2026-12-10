@@ -1,9 +1,28 @@
 package it.unisa.diem.softeng.aulin.ui;
 
 import it.unisa.diem.softeng.aulin.model.Docente;
+import it.unisa.diem.softeng.aulin.model.ValidazioneException;
 import it.unisa.diem.softeng.aulin.service.DocenteService;
 import it.unisa.diem.softeng.aulin.service.RicercaService;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.stage.Stage;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
 
 /**
  * @brief Controller della sezione Docenti e della relativa maschera di inserimento/modifica.
@@ -21,6 +40,39 @@ public class DocentiController {
     private final DocenteService docenteService;
     private final RicercaService ricercaService;
     private final Dialoghi dialoghi;
+    private boolean sezioneInizializzata;
+    
+    //------------------------------------------------------------------ sezione
+    @FXML
+    private TextField cercaTesto;
+    @FXML
+    private TableView<Docente> tabella;
+    @FXML
+    private TableColumn<Docente, String> colonnaCognome;
+    @FXML
+    private TableColumn<Docente, String> colonnaNome;
+    @FXML
+    private TableColumn<Docente, String> colonnaEmail;
+    @FXML
+    private Label segnapostoTabella;
+    @FXML
+    private Button pulsanteModifica;
+    @FXML
+    private Button pulsanteElimina;
+    
+     // --------------------------------------------------------------- maschera
+    @FXML
+    private TextField campoEmail;
+    @FXML
+    private TextField campoNome;
+    @FXML
+    private TextField campoCognome;
+    @FXML
+    private Label messaggioErrore;
+    @FXML
+    private Button pulsanteSalva;
+    @FXML
+    private Button pulsanteAnnulla;
 
     /**
      * @brief Costruisce il controller della sezione Docenti.
@@ -50,7 +102,33 @@ public class DocentiController {
      */
     @FXML
     public void initialize() {
+        if(sezioneInizializzata){
+            return;
+        }
+        sezioneInizializzata = true;
+        colonnaCognome.setCellValueFactory (c -> new SimpleStringProperty(c.getValue().getCognome()));
+        colonnaNome.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNome()));
+        colonnaEmail.setCellValueFactory(c -> new SimpleStringProperty (c.getValue().getMail()));
+        pulsanteModifica.disableProperty().bind(tabella.getSelectionModel().selectedItemProperty().isNull());
+        pulsanteElimina.disableProperty().bind(tabella.getSelectionModel().selectedItemProperty().isNull());
+        tabella.setRowFactory(t -> {
+            TableRow<Docente> riga = new TableRow<>();
+            riga.setOnMouseClicked(e -> {
+                if(e.getClickCount() == 2 && !riga.isEmpty()){
+                    apriMaschera(riga.getItem());
+                }
+            });
+            return riga;
+        });
         
+        tabella.setOnKeyPressed (e -> {
+            if(e.getCode() == KeyCode.DELETE){
+                eliminaSelezionato();    
+            } else if (e.getCode() == KeyCode.ENTER){
+                modificaSelezionato();
+            }
+        });
+        cerca();   
     }
 
     /**
@@ -63,9 +141,14 @@ public class DocentiController {
      */
     @FXML
     public void cerca() {
-        
+        List<Docente> risultato = ricercaService.cercaDocenti(cercaTesto.getText()); 
+        boolean criteri = cercaTesto.getText() != null && !cercaTesto.getText().trim().isEmpty();
+        segnapostoTabella.setText(criteri ? "Nessun docente corrisponde alla ricerca." : "Nessun docente registrato.");
+        tabella.setItems(FXCollections.observableArrayList(risultato));
+         // gli oggetti modificati restano gli stessi: senza refresh le celle mostrerebbero i valori precedenti
+        tabella.refresh();
     }
-
+ 
     /**
      * @brief Avvia l'inserimento di un nuovo docente aprendo la maschera vuota.
      *
@@ -73,7 +156,7 @@ public class DocentiController {
      */
     @FXML
     public void nuovoDocente() {
-        
+        apriMaschera();
     }
 
     /**
@@ -85,7 +168,10 @@ public class DocentiController {
      */
     @FXML
     public void modificaSelezionato() {
-        
+        Docente selezionato = tabella.getSelectionModel().getSelectedItem();
+        if(selezionato != null){
+            apriMaschera(selezionato);
+        }
     }
 
     /**
