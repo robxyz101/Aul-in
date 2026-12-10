@@ -1,7 +1,17 @@
 package it.unisa.diem.softeng.aulin.ui;
 
 import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
+import java.io.IOException;
 
 /**
  * @brief Classe principale JavaFX responsabile dell'avvio e della composizione della GUI.
@@ -23,6 +33,7 @@ public class AulinApp extends Application {
     private GestoreTema gestoreTema;
     private Dialoghi dialoghi;
 
+    private static final int LUNGHEZZA_MESSAGGIO_BREVE = 200;
     /**
      * @brief Avvia l'interfaccia grafica JavaFX in modalità normale con i servizi forniti.
      *
@@ -36,7 +47,8 @@ public class AulinApp extends Application {
      * @post Il runtime JavaFX è avviato e @ref start(Stage) apre la finestra principale.
      */
     public static void avvia(Servizi servizi) {
-
+        AulinApp.servizi = servizi;
+        Application.launch(AulinApp.class);
     }
 
     /**
@@ -53,7 +65,8 @@ public class AulinApp extends Application {
      * @post Il runtime JavaFX è avviato per visualizzare l'errore e terminare alla chiusura.
      */
     public static void avviaConErrore(String messaggio) {
-
+        AulinApp.erroreAvvio = messaggio;
+        Application.launch(AulinApp.class);
     }
 
     /**
@@ -73,7 +86,60 @@ public class AulinApp extends Application {
      */
     @Override
     public void start(Stage stage) {
+        for (int lato : new int[] {16, 32, 48, 64, 128, 256}) {
+            stage.getIcons().add(new Image(
+                    AulinApp.class.getResource("icone/aulin-" + lato + ".png").toExternalForm()));
+        }
 
+        if (erroreAvvio != null) {
+            Alert alert = new Alert(Alert.AlertType.ERROR, "", new ButtonType("Chiudi", ButtonBar.ButtonData.CANCEL_CLOSE));
+            ((Stage) alert.getDialogPane().getScene().getWindow()).getIcons().setAll(stage.getIcons());
+            alert.setResizable(false);
+            alert.setTitle("Aul-In – Errore dell'archivio");
+            alert.setHeaderText("Impossibile aprire l'archivio di Aul-In");
+            String testo = erroreAvvio + "\n\nIl file non è stato modificato. L'applicazione verrà chiusa.";
+
+            if (testo.length() > LUNGHEZZA_MESSAGGIO_BREVE) {
+                TextArea area = new TextArea(testo);
+                area.setEditable(false);
+                area.setWrapText(true);
+                area.setPrefColumnCount(50);
+                area.setPrefRowCount(8);
+                alert.getDialogPane().setContent(area);
+            } else {
+                Label etichetta = new Label(testo);
+                etichetta.setWrapText(true);
+                etichetta.setMaxWidth(520);
+                alert.getDialogPane().setContent(etichetta);
+            }
+
+            alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+            alert.showAndWait();
+            Platform.exit();
+            return;
+        }
+
+        Scene scena = new Scene(new StackPane(), 1180, 720);
+        gestoreTema = new GestoreTema(scena, servizi.getImpostazioniService().getImpostazioni().getModalitaVisualizzazione());
+        dialoghi = new Dialoghi(gestoreTema, stage);
+
+        FXMLLoader loader = new FXMLLoader(AulinApp.class.getResource("fxml/FinestraPrincipale.fxml"));
+        loader.setControllerFactory(this::creaController);
+        Parent radice;
+
+        try {
+            radice = loader.load();
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossibile caricare la finestra principale", e);
+        }
+
+        scena.setRoot(radice);
+
+        stage.setTitle("Aul-In – Prenotazioni");
+        stage.setMinWidth(980);
+        stage.setMinHeight(620);
+        stage.setScene(scena);
+        stage.show();
     }
 
     /**
@@ -93,6 +159,49 @@ public class AulinApp extends Application {
      * @throws IllegalArgumentException Se la classe @c tipo non è riconosciuta dalla fabbrica.
      */
     private Object creaController(Class<?> tipo) {
-        return null;
+        if (tipo == FinestraPrincipaleController.class) {
+            return new FinestraPrincipaleController(this::creaController);
+        }
+
+        if (tipo == ConfigurazioneInizialeController.class) {
+            return new ConfigurazioneInizialeController(servizi.getImpostazioniService());
+        }
+
+        if (tipo == PrenotazioniController.class) {
+            return new PrenotazioniController(  servizi.getRicercaService(),
+                                                servizi.getPrenotazioneService(),
+                                                dialoghi);
+        }
+
+        if (tipo == AuleController.class) {
+            return new AuleController(  servizi.getAulaService(),
+                                        servizi.getEdificioService(),
+                                        servizi.getRicercaService(),
+                                        dialoghi);
+        }
+
+        if (tipo == DocentiController.class) {
+            return new DocentiController(   servizi.getDocenteService(),
+                                            servizi.getRicercaService(),
+                                            dialoghi);
+        }
+
+        if (tipo == EdificiController.class) {
+            return new EdificiController(servizi.getEdificioService(),
+                                            dialoghi);
+        }
+
+        if (tipo == DashboardController.class) {
+            return new DashboardController(servizi.getRicercaService(),
+                                            dialoghi);
+        }
+
+        if (tipo == ImpostazioniController.class) {
+            return new ImpostazioniController(servizi.getImpostazioniService(),
+                                                gestoreTema,
+                                                dialoghi);
+        }
+
+        throw new IllegalArgumentException("Controller non previsto: " + tipo.getName());
     }
 }
