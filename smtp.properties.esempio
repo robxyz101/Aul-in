@@ -1,0 +1,9 @@
+mail.smtp.host=smtp.gmail.com
+mail.smtp.port=587
+mail.smtp.auth=true
+mail.smtp.starttls.enable=true
+mail.smtp.ssl.protocols=TLSv1.2
+mail.smtp.user=placeholder@gmail.com
+aulin.smtp.password=PLACEHOLDER_PASSWORD
+
+aulin.mittente=Aul-In no-reply <placeholder@gmail.com>
