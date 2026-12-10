@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{OGGETTO}} – Aul-In</title>
+</head>
+<body style="margin:0;padding:24px 12px;background-color:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#292929;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px;margin:0 auto;background:#ffffff;border-collapse:collapse;border-radius:10px;overflow:hidden;">
+    <tr>
+      <td style="background:#f4c200;padding:22px 28px;">
+        <div style="font-size:26px;font-weight:bold;color:#222222;">Aul-In</div>
+        <div style="font-size:13px;color:#333333;margin-top:4px;">
+          Sistema di gestione delle prenotazioni
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px;">
+        <h2 style="margin:0 0 12px;font-size:22px;color:#222222;">
+          {{OGGETTO}}
+        </h2>
+        <p style="font-size:15px;line-height:1.6;margin:0 0 20px;">
+          Gentile {{DOCENTE}},<br>
+          {{INTRODUZIONE}}:
+        </p>
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#fff9dc;border-left:4px solid #f4c200;padding:16px;border-collapse:separate;">
+<!-- RIGA -->
+          <tr><td style="padding:5px 8px;color:#666;font-size:13px;">{{ETICHETTA}}</td></tr>
+          <tr><td style="padding:0 8px 10px;font-size:15px;">{{VALORE}}</td></tr>
+<!-- /RIGA -->
+        </table>
+<!-- CALENDARIO -->
+        <h3 style="margin:26px 0 12px;font-size:17px;color:#222222;">
+          Aggiungi al calendario
+        </h3>
+<!-- GOOGLE -->
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:12px;">
+          <tr>
+            <td bgcolor="#f4c200" style="border-radius:6px;">
+              <a href="{{GOOGLE_URL}}" target="_blank" style="display:inline-block;padding:13px 20px;color:#222222;text-decoration:none;font-size:14px;font-weight:bold;">
+                Aggiungi a Google Calendar
+              </a>
+            </td>
+          </tr>
+        </table>
+<!-- /GOOGLE -->
+        <p style="font-size:13px;line-height:1.5;color:#666;margin-top:20px;">
+          Puoi anche importare nel tuo calendario il file
+          <strong>{{ALLEGATO}}</strong> allegato a questa e-mail.
+        </p>
+<!-- /CALENDARIO -->
+        <p style="font-size:12px;line-height:1.5;color:#888;margin-top:24px;">
+          Messaggio automatico inviato da Aul-In. Non rispondere a questa e-mail.
+        </p>
+      </td>
+    </tr>
+    <tr>
+      <td style="height:6px;background:#f4c200;"></td>
+    </tr>
+  </table>
+</body>
+</html>
