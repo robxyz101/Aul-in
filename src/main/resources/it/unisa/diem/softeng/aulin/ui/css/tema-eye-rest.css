@@ -1,0 +1,34 @@
+/*
+ * Aul-In - modalità EYE_REST (IU5.1, IU5.2): toni caldi e poco saturi,
+ * con ridotta componente blu, per il comfort visivo nelle sessioni prolungate.
+ */
+
+.root,
+.dialog-pane {
+    -aulin-sfondo: #f3ead7;
+    -aulin-superficie: #faf3e3;
+    -aulin-menu: #e9dcc0;
+    -aulin-accento: #d2b07a;
+    -aulin-accento-testo: #2e2416;
+    -aulin-testo: #3a2f22;
+    -aulin-testo-secondario: #65573f;
+    -aulin-bordo: #d6c4a1;
+    -aulin-selezione: #e3d2ae;
+    -aulin-libera-sfondo: #dfe8cf;
+    -aulin-libera-testo: #3d5226;
+    -aulin-occupata-sfondo: #ecd0bf;
+    -aulin-occupata-testo: #7a3518;
+    -aulin-errore: #9c3a1a;
+    -aulin-errore-sfondo: #f3dccd;
+    -aulin-successo: #4d6b2a;
+    -aulin-banner-sfondo: #e6dcc5;
+    -aulin-banner-bordo: #a88b5a;
+    -aulin-banner-testo: #3a2f22;
+
+    -fx-base: #e9dfca;
+    -fx-background: #f3ead7;
+    -fx-control-inner-background: #faf3e3;
+    -fx-accent: #c9a46b;
+    -fx-focus-color: #a9844b;
+    -fx-faint-focus-color: #a9844b22;
+}

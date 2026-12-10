@@ -1,0 +1,56 @@
+/*
+ * Aul-In - modalità HIGH_CONTRAST (IU5.1, IU5.2, NF12).
+ * Tutte le coppie testo/sfondo hanno un rapporto di contrasto di almeno 4,5:1
+ * (bianco o giallo su nero, nero su giallo).
+ */
+
+.root,
+.dialog-pane {
+    -aulin-sfondo: #000000;
+    -aulin-superficie: #0d0d0d;
+    -aulin-menu: #000000;
+    -aulin-accento: #ffd600;
+    -aulin-accento-testo: #000000;
+    -aulin-testo: #ffffff;
+    -aulin-testo-secondario: #f0f0f0;
+    -aulin-bordo: #ffffff;
+    -aulin-selezione: #333333;
+    -aulin-libera-sfondo: #003d1a;
+    -aulin-libera-testo: #b9ffcf;
+    -aulin-occupata-sfondo: #5c0000;
+    -aulin-occupata-testo: #ffd6d6;
+    -aulin-errore: #ff8a80;
+    -aulin-errore-sfondo: #000000;
+    -aulin-successo: #7cff8a;
+    -aulin-banner-sfondo: #001a33;
+    -aulin-banner-bordo: #66c2ff;
+    -aulin-banner-testo: #ffffff;
+
+    -fx-base: #000000;
+    -fx-background: #000000;
+    -fx-control-inner-background: #000000;
+    -fx-control-inner-background-alt: #141414;
+    -fx-accent: #ffd600;
+    -fx-focus-color: #ffd600;
+    -fx-faint-focus-color: transparent;
+    -fx-text-box-border: #ffffff;
+    -fx-mark-color: #ffffff;
+}
+
+.button,
+.combo-box,
+.date-picker,
+.text-field,
+.check-box > .box,
+.radio-button > .radio {
+    -fx-border-color: #ffffff;
+    -fx-border-radius: 3;
+}
+
+.pulsante-primario {
+    -fx-border-color: #ffd600;
+}
+
+.text-input {
+    -fx-prompt-text-fill: #c8c8c8;
+}

@@ -1,0 +1,31 @@
+/* Aul-In - modalità NORMALE (modalità standard, UC14) */
+
+.root,
+.dialog-pane {
+    -aulin-sfondo: #fffdf6;
+    -aulin-superficie: #ffffff;
+    -aulin-menu: #fff3c4;
+    -aulin-accento: #f6d26b;
+    -aulin-accento-testo: #2b2100;
+    -aulin-testo: #222222;
+    -aulin-testo-secondario: #5f5a4a;
+    -aulin-bordo: #e2cf8f;
+    -aulin-selezione: #fbe6a2;
+    -aulin-libera-sfondo: #dff3e1;
+    -aulin-libera-testo: #1d5e2a;
+    -aulin-occupata-sfondo: #f9d5d3;
+    -aulin-occupata-testo: #8a1c14;
+    -aulin-errore: #b3261e;
+    -aulin-errore-sfondo: #fde3e1;
+    -aulin-successo: #2e7d32;
+    -aulin-banner-sfondo: #dcefff;
+    -aulin-banner-bordo: #5aa9e6;
+    -aulin-banner-testo: #0d3355;
+
+    -fx-base: #f4f1e6;
+    -fx-background: #fffdf6;
+    -fx-control-inner-background: #ffffff;
+    -fx-accent: #f0c443;
+    -fx-focus-color: #c99a06;
+    -fx-faint-focus-color: #c99a0622;
+}

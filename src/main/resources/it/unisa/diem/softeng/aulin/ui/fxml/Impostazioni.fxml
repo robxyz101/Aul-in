@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Sezione Impostazioni (UC14, UC15, IU5.1-IU6.3, FI12.5) -->
+<VBox spacing="14" styleClass="sezione"
+      xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="it.unisa.diem.softeng.aulin.ui.ImpostazioniController">
+
+    <fx:define>
+        <ToggleGroup fx:id="gruppoModalita"/>
+    </fx:define>
+
+    <VBox spacing="8" styleClass="riquadro">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <Label text="Modalità di visualizzazione" styleClass="titolo-riquadro"/>
+        <HBox spacing="30">
+            <VBox spacing="6">
+                <RadioButton fx:id="radioNormale" text="Normale" toggleGroup="$gruppoModalita"/>
+                <RadioButton fx:id="radioHighContrast" text="High Contrast" toggleGroup="$gruppoModalita"/>
+                <RadioButton fx:id="radioEyeRest" text="Eye Rest" toggleGroup="$gruppoModalita"/>
+            </VBox>
+            <Label styleClass="nota" wrapText="true" maxWidth="380"
+                   text="La modalità scelta è applicata subito e ricordata alla riapertura dell'applicazione."/>
+        </HBox>
+    </VBox>
+
+    <VBox spacing="8" styleClass="riquadro">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <Label text="Notifiche e-mail ai docenti" styleClass="titolo-riquadro"/>
+        <HBox spacing="30" alignment="CENTER_LEFT">
+            <CheckBox fx:id="campoNotifiche" text="Invio attivo"/>
+            <Label fx:id="statoNotifiche" styleClass="nota"/>
+        </HBox>
+    </VBox>
+
+    <VBox spacing="8" styleClass="riquadro">
+        <padding><Insets top="12" right="14" bottom="12" left="14"/></padding>
+        <Label text="Archivio" styleClass="titolo-riquadro"/>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <Button text="_Carica archivio da file..." mnemonicParsing="true" onAction="#caricaArchivio"
+                    styleClass="pulsante-primario"/>
+            <Button text="Crea _backup..." mnemonicParsing="true" onAction="#creaBackup"/>
+            <Label styleClass="nota" wrapText="true" maxWidth="300"
+                   text="Il caricamento chiede conferma prima di sostituire i dati."/>
+        </HBox>
+    </VBox>
+
+    <Label fx:id="messaggioEsito" wrapText="true"/>
+</VBox>

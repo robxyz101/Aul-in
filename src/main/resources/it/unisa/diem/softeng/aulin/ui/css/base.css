@@ -1,0 +1,305 @@
+/*
+ * Aul-In - foglio di stile comune a tutte le modalità di visualizzazione.
+ * Definisce disposizione e classi di stile; i colori sono variabili (looked-up colors)
+ * definite dai fogli tema-normale.css, tema-high-contrast.css e tema-eye-rest.css.
+ */
+
+.root,
+.dialog-pane {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+}
+
+/* ------------------------------------------------------------ finestra principale */
+
+.finestra-principale,
+.area-centrale,
+.sezione,
+.maschera {
+    -fx-background-color: -aulin-sfondo;
+}
+
+.menu-laterale {
+    -fx-background-color: -aulin-menu;
+    -fx-border-color: -aulin-bordo;
+    -fx-border-width: 0 1 0 0;
+}
+
+.logo {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -aulin-testo;
+    -fx-padding: 0 0 12 10;
+}
+
+.voce-menu {
+    -fx-background-color: transparent;
+    -fx-text-fill: -aulin-testo;
+    -fx-alignment: center-left;
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.voce-menu:hover {
+    -fx-background-color: -aulin-selezione;
+}
+
+.voce-menu:focused {
+    -fx-border-color: -aulin-testo;
+}
+
+.voce-menu-attiva,
+.voce-menu-attiva:hover {
+    -fx-background-color: -aulin-accento;
+    -fx-text-fill: -aulin-accento-testo;
+    -fx-font-weight: bold;
+}
+
+/* Icone decorative delle voci del menu: stessa larghezza per allineare i testi,
+   colore del testo della voce, quindi seguono la modalità di visualizzazione. */
+.contenitore-icona-menu {
+    -fx-min-width: 16;
+    -fx-pref-width: 16;
+    -fx-max-width: 16;
+}
+
+.voce-menu .icona-menu {
+    -fx-fill: -aulin-testo;
+}
+
+.voce-menu-attiva .icona-menu {
+    -fx-fill: -aulin-accento-testo;
+}
+
+.titolo-sezione {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -aulin-testo;
+}
+
+/* ------------------------------------------------------------ banner configurazione */
+
+.banner {
+    -fx-background-color: -aulin-banner-sfondo;
+    -fx-border-color: -aulin-banner-bordo;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.banner-titolo {
+    -fx-font-weight: bold;
+    -fx-text-fill: -aulin-banner-testo;
+}
+
+.banner-testo {
+    -fx-text-fill: -aulin-banner-testo;
+}
+
+.pulsante-banner {
+    -fx-base: -aulin-banner-bordo;
+    -fx-font-weight: bold;
+}
+
+/* ------------------------------------------------------------ elementi comuni */
+
+.barra-filtri,
+.riquadro,
+.pannello-laterale {
+    -fx-background-color: -aulin-superficie;
+    -fx-border-color: -aulin-bordo;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.barra-filtri {
+    -fx-padding: 10;
+}
+
+.titolo-riquadro,
+.titolo-pannello {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: -aulin-testo;
+}
+
+.pulsante-primario {
+    -fx-base: -aulin-accento;
+    -fx-font-weight: bold;
+}
+
+.testo-secondario {
+    -fx-text-fill: -aulin-testo-secondario;
+}
+
+.nota {
+    -fx-text-fill: -aulin-testo-secondario;
+    -fx-font-style: italic;
+}
+
+.messaggio-errore {
+    -fx-text-fill: -aulin-errore;
+}
+
+.messaggio-successo {
+    -fx-text-fill: -aulin-successo;
+}
+
+.messaggio-informativo {
+    -fx-background-color: -aulin-banner-sfondo;
+    -fx-text-fill: -aulin-banner-testo;
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 6;
+}
+
+.campo-errato {
+    -fx-border-color: -aulin-errore;
+    -fx-border-width: 2;
+    -fx-border-radius: 3;
+}
+
+/* ------------------------------------------------------------ tabelle */
+
+.table-view .column-header,
+.table-view .filler,
+.table-view .column-header-background {
+    -fx-background-color: -aulin-accento;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -aulin-accento-testo;
+    -fx-font-weight: bold;
+}
+
+/* ------------------------------------------------------------ sezione edifici */
+
+.riquadro-edifici {
+    -fx-padding: 14 16 14 16;
+}
+
+.tabella-edifici .table-row-cell {
+    -fx-cell-size: 34px;
+}
+
+.tabella-edifici .table-cell {
+    -fx-padding: 0 12 0 12;
+    -fx-alignment: center-left;
+}
+
+.tabella-edifici .table-row-cell:filled:selected {
+    -fx-background-color: -aulin-selezione;
+    -fx-background-insets: 0;
+}
+
+.tabella-edifici .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: -aulin-testo;
+    -fx-font-weight: bold;
+}
+
+.tabella-edifici .column-header .label {
+    -fx-alignment: center-left;
+    -fx-padding: 0 0 0 8;
+}
+
+/* ------------------------------------------------------------ dashboard */
+
+.area-vista,
+.area-vista > .viewport {
+    -fx-background-color: -aulin-sfondo;
+}
+
+.griglia-dashboard {
+    -fx-padding: 6;
+}
+
+.intestazione-dashboard {
+    -fx-background-color: -aulin-accento;
+    -fx-text-fill: -aulin-accento-testo;
+    -fx-font-weight: bold;
+    -fx-padding: 6 8 6 8;
+    -fx-background-radius: 4;
+    -fx-alignment: center;
+}
+
+.cella-stato {
+    -fx-padding: 6 8 6 8;
+    -fx-background-radius: 4;
+    -fx-alignment: center;
+    -fx-font-size: 12px;
+}
+
+.stato-libera {
+    -fx-background-color: -aulin-libera-sfondo;
+    -fx-text-fill: -aulin-libera-testo;
+}
+
+.stato-occupata {
+    -fx-background-color: -aulin-occupata-sfondo;
+    -fx-text-fill: -aulin-occupata-testo;
+    -fx-font-weight: bold;
+}
+
+.voce-prenotazione {
+    -fx-padding: 3 6 3 6;
+    -fx-background-radius: 4;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+}
+
+.cella-dashboard {
+    -fx-background-color: -aulin-superficie;
+    -fx-padding: 4;
+    -fx-background-radius: 4;
+}
+
+.giorno-calendario {
+    -fx-background-color: -aulin-superficie;
+    -fx-border-color: -aulin-bordo;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 4;
+}
+
+.numero-giorno {
+    -fx-font-weight: bold;
+    -fx-text-fill: -aulin-testo;
+}
+
+.etichetta-dettaglio {
+    -fx-font-weight: bold;
+    -fx-text-fill: -aulin-testo-secondario;
+}
+
+/* ------------------------------------------------------------ finestre di dialogo */
+
+.dialog-pane {
+    -fx-background-color: -aulin-sfondo;
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: -aulin-accento;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-text-fill: -aulin-accento-testo;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.testo-dialogo {
+    -fx-text-fill: -aulin-testo;
+}
+
+.dialogo-errore > .header-panel {
+    -fx-background-color: -aulin-errore-sfondo;
+    -fx-border-color: -aulin-errore;
+    -fx-border-width: 0 0 2 0;
+}
+
+.dialogo-errore > .header-panel .label,
+.dialogo-errore .testo-dialogo {
+    -fx-text-fill: -aulin-errore;
+}

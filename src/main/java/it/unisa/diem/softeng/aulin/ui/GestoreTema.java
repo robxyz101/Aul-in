@@ -4,6 +4,9 @@ import it.unisa.diem.softeng.aulin.model.ModalitaVisualizzazione;
 import javafx.scene.Scene;
 import javafx.scene.control.DialogPane;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * @brief Gestisce la modalità di visualizzazione grafica attiva e i relativi fogli di stile CSS.
  *
@@ -34,7 +37,7 @@ public class GestoreTema {
      */
     public GestoreTema(Scene scenaPrincipale, ModalitaVisualizzazione iniziale) {
         this.scenaPrincipale = scenaPrincipale;
-        this.modalitaCorrente = iniziale;
+        applica(iniziale == null ? ModalitaVisualizzazione.NORMALE : iniziale);
     }
 
     /**
@@ -47,7 +50,8 @@ public class GestoreTema {
      * @post getModalitaCorrente() == modalita e @c scenaPrincipale riflette immediatamente il nuovo tema.
      */
     public void applica(ModalitaVisualizzazione modalita) {
-        
+        this.modalitaCorrente = modalita;
+        applicaA(scenaPrincipale);
     }
 
     /**
@@ -62,9 +66,7 @@ public class GestoreTema {
      * 
      * @post La lista degli stylesheet di @c scena contiene @c base.css e il tema corrente.
      */
-    public void applicaA(Scene scena) {
-        
-    }
+    public void applicaA(Scene scena) {scena.getStylesheets().setAll(fogliDiStile());}
 
     /**
      * @brief Applica i fogli di stile della modalità corrente a un pannello di dialogo JavaFX.
@@ -77,9 +79,7 @@ public class GestoreTema {
      * 
      * @post La lista degli stylesheet di @c pannello contiene @c base.css e il tema corrente.
      */
-    public void applicaA(DialogPane pannello) {
-        
-    }
+    public void applicaA(DialogPane pannello) {pannello.getStylesheets().setAll(fogliDiStile());}
 
     /**
      * @brief Restituisce la modalità di visualizzazione correntemente attiva.
@@ -88,5 +88,25 @@ public class GestoreTema {
      */
     public ModalitaVisualizzazione getModalitaCorrente() {
         return modalitaCorrente;
+    }
+
+    /**
+     * @return il foglio comune e il foglio della modalità corrente
+     */
+    private List<String> fogliDiStile() {
+        String tema;
+        switch (modalitaCorrente) {
+            case HIGH_CONTRAST:
+                tema = "css/tema-high-contrast.css";
+                break;
+            case EYE_REST:
+                tema = "css/tema-eye-rest.css";
+                break;
+            default:
+                tema = "css/tema-normale.css";
+        }
+        return Arrays.asList(
+                GestoreTema.class.getResource("css/base.css").toExternalForm(),
+                GestoreTema.class.getResource(tema).toExternalForm());
     }
 }

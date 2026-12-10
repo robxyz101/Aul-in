@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!-- Finestra principale: menu laterale a scomparsa e area centrale delle sezioni (IU1.1, IU6.1).
+     Quando toggleMenu e' selezionato, i nomi e il logo vengono nascosti lasciando solo la barra verticale di icone. -->
+<BorderPane fx:id="root" styleClass="finestra-principale"
+            xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="it.unisa.diem.softeng.aulin.ui.FinestraPrincipaleController">
+    <left>
+        <VBox styleClass="menu-laterale" spacing="4">
+            <padding><Insets top="14" right="8" bottom="14" left="8"/></padding>
+
+            <!-- Intestazione con pulsante di apertura/chiusura e logo -->
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <ToggleButton fx:id="toggleMenu" selected="false" styleClass="voce-menu"
+                              contentDisplay="GRAPHIC_ONLY">
+                    <tooltip><Tooltip text="Mostra / nascondi nomi menu"/></tooltip>
+                    <graphic>
+                        <!-- icona menu (tre linee orizzontali) -->
+                        <StackPane styleClass="contenitore-icona-menu">
+                            <SVGPath styleClass="icona-menu"
+                                     content="M0 2h14v1.8H0z M0 6.1h14v1.8H0z M0 10.2h14v1.8H0z"/>
+                        </StackPane>
+                    </graphic>
+                </ToggleButton>
+                <Label text="Aul-In" styleClass="logo"
+                       visible="${!toggleMenu.selected}" managed="${!toggleMenu.selected}"/>
+            </HBox>
+
+            <Button fx:id="menuDashboard" onAction="#mostraDashboard"
+                    styleClass="voce-menu" maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY">
+                <tooltip><Tooltip text="Dashboard"/></tooltip>
+                <graphic>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <!-- quattro riquadri -->
+                        <StackPane styleClass="contenitore-icona-menu">
+                            <SVGPath styleClass="icona-menu"
+                                     content="M0 0h6v6H0z M8 0h6v6H8z M0 8h6v6H0z M8 8h6v6H8z"/>
+                        </StackPane>
+                        <Label text="_Dashboard" mnemonicParsing="true" labelFor="$menuDashboard"
+                               textFill="${menuDashboard.textFill}" font="${menuDashboard.font}"
+                               visible="${!toggleMenu.selected}" managed="${!toggleMenu.selected}"/>
+                    </HBox>
+                </graphic>
+            </Button>
+
+            <Button fx:id="menuPrenotazioni" onAction="#mostraPrenotazioni"
+                    styleClass="voce-menu" maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY">
+                <tooltip><Tooltip text="Prenotazioni"/></tooltip>
+                <graphic>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <!-- calendario -->
+                        <StackPane styleClass="contenitore-icona-menu">
+                            <SVGPath styleClass="icona-menu" fillRule="EVEN_ODD"
+                                     content="M1 2h12v12H1z M2.5 5h9v7.5h-9z M3 0h2v2H3z M9 0h2v2H9z M4 7h2v2H4z M8 7h2v2H8z"/>
+                        </StackPane>
+                        <Label text="_Prenotazioni" mnemonicParsing="true" labelFor="$menuPrenotazioni"
+                               textFill="${menuPrenotazioni.textFill}" font="${menuPrenotazioni.font}"
+                               visible="${!toggleMenu.selected}" managed="${!toggleMenu.selected}"/>
+                    </HBox>
+                </graphic>
+            </Button>
+
+            <Button fx:id="menuEdifici" onAction="#mostraEdifici"
+                    styleClass="voce-menu" maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY">
+                <tooltip><Tooltip text="Edifici"/></tooltip>
+                <graphic>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <!-- palazzo con finestre e porta -->
+                        <StackPane styleClass="contenitore-icona-menu">
+                            <SVGPath styleClass="icona-menu" fillRule="EVEN_ODD"
+                                     content="M2 0h10v14H2z M4 2h2v2H4z M8 2h2v2H8z M4 6h2v2H4z M8 6h2v2H8z M6 10h2v4H6z"/>
+                        </StackPane>
+                        <Label text="_Edifici" mnemonicParsing="true" labelFor="$menuEdifici"
+                               textFill="${menuEdifici.textFill}" font="${menuEdifici.font}"
+                               visible="${!toggleMenu.selected}" managed="${!toggleMenu.selected}"/>
+                    </HBox>
+                </graphic>
+            </Button>
+
+            <Button fx:id="menuAule" onAction="#mostraAule"
+                    styleClass="voce-menu" maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY">
+                <tooltip><Tooltip text="Aule"/></tooltip>
+                <graphic>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <!-- lavagna su cavalletto -->
+                        <StackPane styleClass="contenitore-icona-menu">
+                            <SVGPath styleClass="icona-menu" fillRule="EVEN_ODD"
+                                     content="M0 1h14v9H0z M1.5 2.5h11v6h-11z M3 4h5v1H3z M3 6h3v1H3z M3 10h1.5v4H3z M9.5 10h1.5v4H9.5z"/>
+                        </StackPane>
+                        <Label text="_Aule" mnemonicParsing="true" labelFor="$menuAule"
+                               textFill="${menuAule.textFill}" font="${menuAule.font}"
+                               visible="${!toggleMenu.selected}" managed="${!toggleMenu.selected}"/>
+                    </HBox>
+                </graphic>
+            </Button>
+
+            <Button fx:id="menuDocenti" onAction="#mostraDocenti"
+                    styleClass="voce-menu" maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY">
+                <tooltip><Tooltip text="Docenti"/></tooltip>
+                <graphic>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <!-- persona -->
+                        <StackPane styleClass="contenitore-icona-menu">
+                            <SVGPath styleClass="icona-menu"
+                                     content="M4 3.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z M1 14c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5z"/>
+                        </StackPane>
+                        <Label text="D_ocenti" mnemonicParsing="true" labelFor="$menuDocenti"
+                               textFill="${menuDocenti.textFill}" font="${menuDocenti.font}"
+                               visible="${!toggleMenu.selected}" managed="${!toggleMenu.selected}"/>
+                    </HBox>
+                </graphic>
+            </Button>
+
+            <!-- Spaziatore elastico: mantiene la larghezza originale (154 + 16 di padding = 170) quando il menu e' aperto -->
+            <StackPane VBox.vgrow="ALWAYS">
+                <Region prefWidth="154" minWidth="154" prefHeight="0"
+                        visible="${!toggleMenu.selected}" managed="${!toggleMenu.selected}"/>
+            </StackPane>
+
+            <Button fx:id="menuImpostazioni" onAction="#mostraImpostazioni"
+                    styleClass="voce-menu" maxWidth="Infinity" contentDisplay="GRAPHIC_ONLY">
+                <tooltip><Tooltip text="Impostazioni"/></tooltip>
+                <graphic>
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <!-- cursori di regolazione -->
+                        <StackPane styleClass="contenitore-icona-menu">
+                            <SVGPath styleClass="icona-menu"
+                                     content="M0 2h14v1.5H0z M0 6.25h14v1.5H0z M0 10.5h14v1.5H0z M3 0.5h3v4.5H3z M8 4.75h3v4.5H8z M4.5 9h3v4.5H4.5z"/>
+                        </StackPane>
+                        <Label text="_Impostazioni" mnemonicParsing="true" labelFor="$menuImpostazioni"
+                               textFill="${menuImpostazioni.textFill}" font="${menuImpostazioni.font}"
+                               visible="${!toggleMenu.selected}" managed="${!toggleMenu.selected}"/>
+                    </HBox>
+                </graphic>
+            </Button>
+        </VBox>
+    </left>
+    <center>
+        <VBox styleClass="area-centrale" spacing="10">
+            <padding><Insets top="14" right="18" bottom="14" left="18"/></padding>
+            <StackPane fx:id="areaBanner"/>
+            <Label fx:id="titoloSezione" styleClass="titolo-sezione"/>
+            <StackPane fx:id="contenuto" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </center>
+</BorderPane>
