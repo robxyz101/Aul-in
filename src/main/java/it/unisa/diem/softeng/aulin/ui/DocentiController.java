@@ -207,7 +207,27 @@ public class DocentiController {
      * @post Alla conferma valida la maschera si chiude e la tabella si aggiorna; in errore resta aperta.
      */
     private void apriMaschera() {
-        
+        FXMLLoader loader = new FXMLLoader(DocentiController.class.getResource("fxml/MascheraDocente.fxml"));
+        loader.setController(this);
+        Parent contenuto;
+        try {
+            contenuto = loader.load();
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossibile caricare la maschera del docente", e);
+        }
+        Stage finestra = dialoghi.apriMaschera(contenuto, "Nuovo docente");
+        pulsanteAnnulla.setOnAction(e -> finestra.close());
+        pulsanteSalva.setOnAction(e -> {
+            pulisciErrori();
+            String email = campoEmail.getText();
+            String nome = campoNome.getText();
+            String cognome = campoCognome.getText();
+            esegui(finestra, () -> {
+                docenteService.aggiungiDocente(email, nome, cognome);
+                return null;
+            }, "Il docente è stato registrato.");
+        });
+        finestra.show();
     }
 
     /**
@@ -221,6 +241,31 @@ public class DocentiController {
      * @post Alla conferma valida il docente è aggiornato e la maschera si chiude; in errore resta aperta.
      */
     private void apriMaschera(Docente d) {
+        FXMLLoader loader = new FXMLLoader(DocentiController.class.getResource("fxml/MascheraDocente.fxml"));
+        loader.setController(this);
+        Parent contenuto;
+        try {
+            contenuto = loader.load();
+        } catch (IOException e) {
+            throw new IllegalStateException("Impossibile caricare la maschera del docente", e);
+        }
+        campoEmail.setText(d.getMail());
+        campoNome.setText(d.getNome());
+        campoCognome.setText(d.getCognome());
+        String emailOriginale = d.getMail();
+        Stage finestra = dialoghi.apriMaschera(contenuto, "Modifica docente");
+        pulsanteAnnulla.setOnAction(e -> finestra.close());
+        pulsanteSalva.setOnAction(e -> {
+            pulisciErrori();
+            String email = campoEmail.getText();
+            String nome = campoNome.getText();
+            String cognome = campoCognome.getText();
+            esegui(finestra, () -> {
+                docenteService.modificaDocente(emailOriginale, email, nome, cognome);
+                return null;
+            }, "I dati del docente sono stati aggiornati.");
+        });
+        finestra.show();
         
     }
 
