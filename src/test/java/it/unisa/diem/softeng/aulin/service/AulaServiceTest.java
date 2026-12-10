@@ -144,7 +144,7 @@ public class AulaServiceTest {
         service.modificaAula("B-12", "B-12", "Aula B Rinnovata", edificioE2, "0", 175);
 
         assertEquals("B-12", aula.getCodice());
-        assertEquals("Aula Beta Rinnovata", aula.getNome());
+        assertEquals("Aula B Rinnovata", aula.getNome());
         assertEquals(175, aula.getCapienza());
         assertEquals(2, archivio.salvataggi);
     }
