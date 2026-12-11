@@ -406,7 +406,7 @@ public class ArchivioFile implements ArchivioDati {
         ricostruisciIndici();
         this.impostazioni = impostazioniLette;
 
-        // Crea i file mancanti solo al termine della lettura (FI12.3, FI12.4)
+        // Crea i file mancanti solo al termine della lettura
         if (!archivioEsiste) {
             salva();
         }
@@ -479,8 +479,6 @@ public class ArchivioFile implements ArchivioDati {
             throw e;
         }
     }
-
-
 
     /**
      * @brief Scrive il contenuto nel file di destinazione in modo atomico.
