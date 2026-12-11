@@ -7,6 +7,7 @@ import it.unisa.diem.softeng.aulin.service.RiferimentoPendenteException;
 import it.unisa.diem.softeng.aulin.service.SovrapposizioneException;
 import it.unisa.diem.softeng.aulin.storage.ArchivioException;
 
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +25,9 @@ import java.util.List;
  * @see ArchivioException
  */
 public final class GestoreErrori {
+
+    /** @brief Formato delle date nei messaggi. */
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /**
      * @brief Costruttore privato per impedire l'istanziazione della classe di utilità.
@@ -54,7 +58,7 @@ public final class GestoreErrori {
 
         if (e instanceof SovrapposizioneException) {
             List<Prenotazione> conflitti = ((SovrapposizioneException) e).getConflitti();
-            return "Conflitto: nulla è stato salvato.\nLe seguenti prenotazioni occupano già l'aula o il docente:\n"
+            return "Conflitto: nulla è stato salvato.\nLe seguenti prenotazioni occupano già l'aula o il docente:\n\n"
                     + formattaPrenotazioni(conflitti);
         }
 
@@ -62,18 +66,18 @@ public final class GestoreErrori {
             RiferimentoPendenteException rifException = (RiferimentoPendenteException) e;
             StringBuilder info = new StringBuilder("Cancellazione non consentita: esistono elementi collegati.\n");
             if (!rifException.getAuleCollegate().isEmpty()) {
-                List<String> codiciAule = new ArrayList<>();
+                List<String> auleCollegate = new ArrayList<>();
                 for (Aula a : rifException.getAuleCollegate()) {
-                    codiciAule.add(a.getCodice());
+                    auleCollegate.add(a.getNome() + " (" + a.getEdificio().toString() + ")");
                 }
-                info.append("\nAule con prenotazioni: ").append(String.join(", ", codiciAule)).append('\n');
+                info.append("\nAule con prenotazioni: \n" + String.join(", ", auleCollegate) + "\n");
             }
-            info.append("\nPrenotazioni collegate:\n").append(formattaPrenotazioni(rifException.getPrenotazioniCollegate()));
+            info.append("\nPrenotazioni collegate:\n" + formattaPrenotazioni(rifException.getPrenotazioniCollegate()));
             return info.toString();
         }
 
         if (e instanceof ArchivioException) {
-            return "Errore di lettura o scrittura dell'archivio.\n" + e.getMessage();
+            return "Errore di lettura o scrittura dell'archivio.\n\n" + e.getMessage();
         }
 
         return "Si è verificato un errore imprevisto: " + e.getMessage();
@@ -102,14 +106,14 @@ public final class GestoreErrori {
      * @return Stringa formattata con una riga per ciascuna prenotazione.
      */
     private static String formattaPrenotazioni(List<Prenotazione> prenotazioni) {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder info = new StringBuilder();
         for (Prenotazione p : prenotazioni) {
-            sb.append("• ").append(p.getData())
-                    .append(": aula ").append(p.getAula().getCodice())
-                    .append(", ").append(p.getDocente().getCognome()).append(' ').append(p.getDocente().getNome())
-                    .append(", ").append(p.getOrarioInizio()).append('–').append(p.getOrarioFine())
-                    .append('\n');
+            info.append("• " + p.getData().format(FORMATO_DATA)
+                    + ": " + p.getAula().getNome() + " (" + p.getAula().getEdificio().toString() + ")"
+                    + ", " + p.getDocente().getCognome() + " " + p.getDocente().getNome()
+                    + ", " + p.getOrarioInizio() + "–" + p.getOrarioFine()
+                    + "\n");
         }
-        return sb.toString();
+        return info.toString();
     }
 }
