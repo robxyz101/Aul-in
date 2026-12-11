@@ -1,9 +1,23 @@
 package it.unisa.diem.softeng.aulin.storage;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import it.unisa.diem.softeng.aulin.model.*;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermission;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 /**
@@ -37,6 +51,9 @@ public class ArchivioFile implements ArchivioDati {
     private final NavigableMap<LocalDate, List<Prenotazione>> prenotazioniPerData = new TreeMap<>();
     private final Map<String, List<Prenotazione>> prenotazioniPerSerie = new HashMap<>();
     private final Map<String, Prenotazione> prenotazioniPerId = new HashMap<>();
+
+    private static final int VERSIONE_FORMATO = 1;
+    private final ObjectMapper mapper = new ObjectMapper();
 
     /**
      * @brief Inizializza un'istanza di ArchivioFile associata ai percorsi specificati.
@@ -316,7 +333,7 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void salva() throws ArchivioException {
-
+        scriviAtomico(percorsoFile, serializzaArchivio());
     }
 
     /**
@@ -331,7 +348,7 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void salvaImpostazioni() throws ArchivioException {
-
+        scriviAtomico(percorsoImpostazioni, serializzaImpostazioni());
     }
 
     /**
@@ -348,7 +365,54 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void carica() throws ArchivioException {
+        boolean archivioEsiste = Files.exists(percorsoFile);
+        boolean impostazioniEsistono = Files.exists(percorsoImpostazioni);
 
+        ArchivioFile archivioLetto = archivioEsiste
+                ? leggiArchivioDa(percorsoFile)
+                : new ArchivioFile(percorsoFile, percorsoImpostazioni);
+
+        Impostazioni impostazioniLette = new Impostazioni();
+        if (impostazioniEsistono) {
+            if (!Files.isRegularFile(percorsoImpostazioni)) {
+                throw new ArchivioException("Il file delle impostazioni non è un file regolare: " + percorsoImpostazioni, null);
+            }
+            try {
+                String contenuto = new String(Files.readAllBytes(percorsoImpostazioni), StandardCharsets.UTF_8);
+                JsonNode radiceImp = mapper.readTree(contenuto);
+                if (radiceImp == null || !radiceImp.isObject()) {
+                    throw new ArchivioException("Il file delle impostazioni non contiene un oggetto JSON valido.", null);
+                }
+                if (leggiIntero(radiceImp, "versione") != VERSIONE_FORMATO) {
+                    throw new ArchivioException("Versione del file impostazioni non supportata.", null);
+                }
+                JsonNode nodoNotifiche = radiceImp.get("notificheAttive");
+                if (nodoNotifiche == null || !nodoNotifiche.isBoolean()) {
+                    throw new ArchivioException("Campo booleano 'notificheAttive' mancante o non valido.", null);
+                }
+                ModalitaVisualizzazione modalita = ModalitaVisualizzazione.valueOf(
+                        leggiTesto(radiceImp, "modalitaVisualizzazione"));
+                impostazioniLette = new Impostazioni(nodoNotifiche.asBoolean(), modalita);
+            } catch (IOException | SecurityException | IllegalArgumentException | ValidazioneException e) {
+                throw new ArchivioException("Errore nella lettura del file delle impostazioni: " + e.getMessage(), e);
+            }
+        }
+
+        // Aggiorna lo stato in memoria solo dopo aver validato tutti i file presenti
+        this.edifici = archivioLetto.edifici;
+        this.aule = archivioLetto.aule;
+        this.docenti = archivioLetto.docenti;
+        this.prenotazioni = archivioLetto.prenotazioni;
+        ricostruisciIndici();
+        this.impostazioni = impostazioniLette;
+
+        // Crea i file mancanti solo al termine della lettura (FI12.3, FI12.4)
+        if (!archivioEsiste) {
+            salva();
+        }
+        if (!impostazioniEsistono) {
+            salvaImpostazioni();
+        }
     }
 
     /**
@@ -365,7 +429,10 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void creaBackup(Path percorso) throws ArchivioException {
+        //defensive programming
+        assert percorso != null : "precondizione violata: percorso backup null";
 
+        scriviAtomico(percorso, serializzaArchivio());
     }
 
     /**
@@ -386,7 +453,31 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void importaDaFile(Path percorso) throws ArchivioException {
+    assert percorso != null : "precondizione violata: percorso importazione null";
 
+        ArchivioFile temp = leggiArchivioDa(percorso);
+
+        List<Edificio> vecchiEdifici = this.edifici;
+        List<Aula> vecchieAule = this.aule;
+        List<Docente> vecchiDocenti = this.docenti;
+        List<Prenotazione> vecchiePrenotazioni = this.prenotazioni;
+
+        this.edifici = temp.edifici;
+        this.aule = temp.aule;
+        this.docenti = temp.docenti;
+        this.prenotazioni = temp.prenotazioni;
+        ricostruisciIndici();
+
+        try {
+            salva();
+        } catch (ArchivioException e) {
+            this.edifici = vecchiEdifici;
+            this.aule = vecchieAule;
+            this.docenti = vecchiDocenti;
+            this.prenotazioni = vecchiePrenotazioni;
+            ricostruisciIndici();
+            throw e;
+        }
     }
 
 
@@ -407,6 +498,199 @@ public class ArchivioFile implements ArchivioDati {
      * @throws ArchivioException Se la scrittura del file temporaneo o la sua sostituzione falliscono.
      */
     private void scriviAtomico(Path destinazione, String contenuto) throws ArchivioException {
+        //defensive programming
+        assert destinazione != null : "precondizione violata: destinazione null";
+        assert contenuto != null : "precondizione violata: contenuto null";
+
+        Path temp = null;
+        try {
+            Path cartella = destinazione.toAbsolutePath().getParent();
+            if (cartella != null && !Files.exists(cartella)) {
+                Files.createDirectories(cartella);
+                applicaPermessi(cartella, true);
+            }
+
+            String prefisso = destinazione.getFileName().toString() + ".";
+            temp = (cartella != null)
+                    ? Files.createTempFile(cartella, prefisso, ".tmp")
+                    : Files.createTempFile(prefisso, ".tmp");
+
+            applicaPermessi(temp, false);
+            Files.write(temp, contenuto.getBytes(StandardCharsets.UTF_8));
+
+            try {
+                Files.move(temp, destinazione,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ex) {
+                Files.move(temp, destinazione, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException | SecurityException e) {
+            if (temp != null) {
+                try {
+                    Files.deleteIfExists(temp);
+                } catch (IOException ignored) {
+                }
+            }
+            throw new ArchivioException("Impossibile scrivere il file " + destinazione + ".", e);
+        }
+    }
+
+    /**
+     * @brief Limita i permessi di accesso al solo proprietario sui file system POSIX.
+     * Su file system non POSIX (Windows) non esegue alcuna operazione, mantenendo
+     * la portabilità multipiattaforma.
+     */
+    private void applicaPermessi(Path percorso, boolean directory) throws IOException {
+        PosixFileAttributeView vistaPosix = Files.getFileAttributeView(percorso, PosixFileAttributeView.class);
+        if (vistaPosix != null) {
+            Set<PosixFilePermission> permessi = directory
+                    ? EnumSet.of(PosixFilePermission.OWNER_READ,
+                                 PosixFilePermission.OWNER_WRITE,
+                                 PosixFilePermission.OWNER_EXECUTE)
+                    : EnumSet.of(PosixFilePermission.OWNER_READ,
+                                 PosixFilePermission.OWNER_WRITE);
+            vistaPosix.setPermissions(permessi);
+        }
+    }
+
+    /**
+     * @brief Serializza lo stato corrente dell'archivio (edifici, aule, docenti, prenotazioni) in JSON.
+     */
+    private String serializzaArchivio() throws ArchivioException {
+        try {
+            ObjectNode radice = mapper.createObjectNode();
+            radice.put("versione", VERSIONE_FORMATO);
+
+            ArrayNode nodoEdifici = radice.putArray("edifici");
+            for (Edificio e : edifici) {
+                ObjectNode obj = nodoEdifici.addObject();
+                obj.put("nome", e.getNome());
+            }
+
+            ArrayNode nodoAule = radice.putArray("aule");
+            for (Aula a : aule) {
+                ObjectNode obj = nodoAule.addObject();
+                obj.put("codice", a.getCodice());
+                obj.put("nome", a.getNome());
+                obj.put("edificio", a.getEdificio().getNome());
+                obj.put("piano", a.getPiano());
+                obj.put("capienza", a.getCapienza());
+            }
+
+            ArrayNode nodoDocenti = radice.putArray("docenti");
+            for (Docente d : docenti) {
+                ObjectNode obj = nodoDocenti.addObject();
+                obj.put("email", d.getMail());
+                obj.put("nome", d.getNome());
+                obj.put("cognome", d.getCognome());
+            }
+
+            ArrayNode nodoPrenotazioni = radice.putArray("prenotazioni");
+            for (Prenotazione p : prenotazioni) {
+                ObjectNode obj = nodoPrenotazioni.addObject();
+                obj.put("id", p.getId());
+                obj.put("aula", p.getAula().getCodice());
+                obj.put("docente", p.getDocente().getMail());
+                obj.put("tipologia", p.getTipologia().name());
+                obj.put("denominazione", p.getDenominazione());
+                obj.put("data", p.getData().toString());
+                obj.put("orarioInizio", p.getOrarioInizio().toString());
+                obj.put("orarioFine", p.getOrarioFine().toString());
+                if (p.getIdSerie() != null) {
+                    obj.put("idSerie", p.getIdSerie());
+                } else {
+                    obj.putNull("idSerie");
+                }
+            }
+
+            return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(radice);
+        } catch (IOException e) {
+            throw new ArchivioException("Errore durante la serializzazione dell'archivio.", e);
+        }
+    }
+
+    /**
+     * @brief Serializza le impostazioni applicative correnti in JSON.
+     */
+    private String serializzaImpostazioni() throws ArchivioException {
+        try {
+            ObjectNode radice = mapper.createObjectNode();
+            radice.put("versione", VERSIONE_FORMATO);
+            radice.put("notificheAttive", impostazioni.isNotificheAttive());
+            radice.put("modalitaVisualizzazione", impostazioni.getModalitaVisualizzazione().name());
+
+            return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(radice);
+        } catch (IOException e) {
+            throw new ArchivioException("Errore durante la serializzazione delle impostazioni.", e);
+        }
+    }
+
+    /**
+     * @brief Legge e valida un file JSON di archivio in un'istanza temporanea isolata.
+     */
+    private ArchivioFile leggiArchivioDa(Path file) throws ArchivioException {
+        if (!Files.isRegularFile(file)) {
+            throw new ArchivioException("Il file dell'archivio non esiste o non è un file regolare: " + file, null);
+        }
+
+        JsonNode radice;
+        try {
+            String contenuto = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+            radice = mapper.readTree(contenuto);
+        } catch (IOException | SecurityException e) {
+            throw new ArchivioException("Impossibile leggere il file dell'archivio " + file + ".", e);
+        }
+
+        if (radice == null || !radice.isObject()) {
+            throw new ArchivioException("Il file dell'archivio non contiene un oggetto JSON valido.", null);
+        }
+        if (leggiIntero(radice, "versione") != VERSIONE_FORMATO) {
+            throw new ArchivioException("Versione del file di archivio non supportata.", null);
+        }
+
+        JsonNode nodoEdifici = radice.get("edifici");
+        JsonNode nodoDocenti = radice.get("docenti");
+        JsonNode nodoAule = radice.get("aule");
+        JsonNode nodoPrenotazioni = radice.get("prenotazioni");
+        if (nodoEdifici == null || !nodoEdifici.isArray()
+                || nodoDocenti == null || !nodoDocenti.isArray()
+                || nodoAule == null || !nodoAule.isArray()
+                || nodoPrenotazioni == null || !nodoPrenotazioni.isArray()) {
+            throw new ArchivioException("Struttura del file di archivio incompleta o non valida.", null);
+        }
+
+        ArchivioFile temp = new ArchivioFile(file, percorsoImpostazioni);
+
+        for (JsonNode n : nodoEdifici) {
+            try {
+                Edificio edificio = new Edificio(leggiTesto(n, "nome"));
+                if (temp.edifici.contains(edificio)) {
+                    throw new ArchivioException("Edificio duplicato nell'archivio: " + edificio.getNome(), null);
+                }
+                temp.edifici.add(edificio);
+            } catch (ValidazioneException e) {
+                throw new ArchivioException("Dati edificio non validi nel file: " + e.getMessage(), e);
+            }
+        }
+
+        for (JsonNode n : nodoDocenti) {
+            try {
+                Docente docente = new Docente(
+                        leggiTesto(n, "email"),
+                        leggiTesto(n, "nome"),
+                        leggiTesto(n, "cognome"));
+                if (temp.docenti.contains(docente)) {
+                    throw new ArchivioException("Docente duplicato nell'archivio: " + docente.getMail(), null);
+                }
+                temp.docenti.add(docente);
+            } catch (ValidazioneException e) {
+                throw new ArchivioException("Dati docente non validi nel file: " + e.getMessage(), e);
+            }
+        }
+
+        temp.ricostruisciRiferimenti(radice);
+        return temp;
     }
 
     /**
@@ -421,7 +705,114 @@ public class ArchivioFile implements ArchivioDati {
      *
      * @post Aule e prenotazioni in memoria fanno riferimento alle istanze di edifici, aule e docenti dell'archivio.
      */
-    private void ricostruisciRiferimenti(JsonNode radice) {
+    private void ricostruisciRiferimenti(JsonNode radice) throws ArchivioException {
+        assert radice != null : "precondizione violata: radice null";
+
+        List<Aula> nuoveAule = new ArrayList<>();
+        for (JsonNode n : radice.get("aule")) {
+            String codice = leggiTesto(n, "codice");
+            String nome = leggiTesto(n, "nome");
+            String nomeEdificio = leggiTesto(n, "edificio");
+            String piano = leggiTesto(n, "piano");
+            int capienza = leggiIntero(n, "capienza");
+
+            try {
+                Edificio chiaveEdificio = new Edificio(nomeEdificio);
+                Edificio edificio = edifici.stream()
+                        .filter(e -> e.equals(chiaveEdificio))
+                        .findFirst()
+                        .orElseThrow(() -> new ArchivioException(
+                                "Riferimento a edificio inesistente: " + nomeEdificio, null));
+
+                Aula aula = new Aula(codice, nome, edificio, piano, capienza);
+                if (nuoveAule.contains(aula)) {
+                    throw new ArchivioException("Aula duplicata nell'archivio: " + aula.getCodice(), null);
+                }
+                nuoveAule.add(aula);
+            } catch (ValidazioneException e) {
+                throw new ArchivioException("Dati aula non validi nel file: " + e.getMessage(), e);
+            }
+        }
+        this.aule = nuoveAule;
+
+        List<Prenotazione> nuovePrenotazioni = new ArrayList<>();
+        Set<String> idVisti = new HashSet<>();
+        Map<LocalDate, List<Prenotazione>> perGiornoTemp = new HashMap<>();
+
+        for (JsonNode n : radice.get("prenotazioni")) {
+            String id = leggiTesto(n, "id");
+            String codiceAula = Formati.formattaStringa(leggiTesto(n, "aula"));
+            String emailDocente = leggiTesto(n, "docente").trim();
+            String tipologiaStr = leggiTesto(n, "tipologia");
+            String denominazione = leggiTesto(n, "denominazione");
+            String dataStr = leggiTesto(n, "data");
+            String inizioStr = leggiTesto(n, "orarioInizio");
+            String fineStr = leggiTesto(n, "orarioFine");
+
+            String idSerie = null;
+            JsonNode nodoIdSerie = n.get("idSerie");
+            if (nodoIdSerie != null && !nodoIdSerie.isNull()) {
+                if (!nodoIdSerie.isTextual()) {
+                    throw new ArchivioException("Campo 'idSerie' non valido nel file di archivio.", null);
+                }
+                idSerie = nodoIdSerie.asText();
+            }
+
+            Aula aula = aule.stream()
+                    .filter(a -> a.getCodice().equalsIgnoreCase(codiceAula))
+                    .findFirst()
+                    .orElseThrow(() -> new ArchivioException(
+                            "Riferimento ad aula inesistente: " + codiceAula, null));
+
+            Docente docente = docenti.stream()
+                    .filter(d -> d.getMail().equalsIgnoreCase(emailDocente))
+                    .findFirst()
+                    .orElseThrow(() -> new ArchivioException(
+                            "Riferimento a docente inesistente: " + emailDocente, null));
+
+            try {
+                TipoAttivita tipologia = TipoAttivita.valueOf(tipologiaStr);
+                LocalDate data = LocalDate.parse(dataStr);
+                LocalTime orarioInizio = LocalTime.parse(inizioStr);
+                LocalTime orarioFine = LocalTime.parse(fineStr);
+
+                Prenotazione p = (idSerie == null)
+                        ? new Prenotazione(id, aula, docente, tipologia, denominazione, data, orarioInizio, orarioFine)
+                        : new Prenotazione(id, aula, docente, tipologia, denominazione, data, orarioInizio, orarioFine, idSerie);
+
+                if (!idVisti.add(p.getId())) {
+                    throw new ArchivioException("Prenotazione duplicata nell'archivio (id: " + p.getId() + ").", null);
+                }
+
+                List<Prenotazione> delGiorno = perGiornoTemp.computeIfAbsent(data, k -> new ArrayList<>());
+                for (Prenotazione esistente : delGiorno) {
+                    if ((esistente.getAula().equals(aula) || esistente.getDocente().equals(docente))
+                            && p.siSovrapponeA(esistente)) {
+                        throw new ArchivioException(
+                                "L'archivio contiene prenotazioni sovrapposte nella data " + data + ".", null);
+                    }
+                }
+                delGiorno.add(p);
+                nuovePrenotazioni.add(p);
+            } catch (IllegalArgumentException | DateTimeParseException | ValidazioneException e) {
+                throw new ArchivioException("Dati prenotazione non validi nel file: " + e.getMessage(), e);
+            }
+        }
+        this.prenotazioni = nuovePrenotazioni;
+    }
+
+    private String leggiTesto(JsonNode nodo, String campo) throws ArchivioException {
+        if (nodo == null || !nodo.isObject() || nodo.get(campo) == null || !nodo.get(campo).isTextual()) {
+            throw new ArchivioException("Campo testuale '" + campo + "' mancante o non valido.", null);
+        }
+        return nodo.get(campo).asText();
+    }
+
+    private int leggiIntero(JsonNode nodo, String campo) throws ArchivioException {
+        if (nodo == null || !nodo.isObject() || nodo.get(campo) == null || !nodo.get(campo).isInt()) {
+            throw new ArchivioException("Campo intero '" + campo + "' mancante o non valido.", null);
+        }
+        return nodo.get(campo).asInt();
     }
 
     /**
@@ -430,5 +821,28 @@ public class ArchivioFile implements ArchivioDati {
      * @post prenotazioniPerData, prenotazioniPerSerie e prenotazioniPerId contengono esattamente le prenotazioni in memoria.
      */
     private void ricostruisciIndici() {
+        prenotazioniPerData.clear();
+        prenotazioniPerSerie.clear();
+        prenotazioniPerId.clear();
+
+        for (Prenotazione p : prenotazioni) {
+            prenotazioniPerId.put(p.getId(), p);
+
+            List<Prenotazione> listaPerData = prenotazioniPerData.get(p.getData());
+            if (listaPerData == null) {
+                listaPerData = new ArrayList<>();
+                prenotazioniPerData.put(p.getData(), listaPerData);
+            }
+            listaPerData.add(p);
+
+            if (p.isRicorrente()) {
+                List<Prenotazione> listaPerSerie = prenotazioniPerSerie.get(p.getIdSerie());
+                if (listaPerSerie == null) {
+                    listaPerSerie = new ArrayList<>();
+                    prenotazioniPerSerie.put(p.getIdSerie(), listaPerSerie);
+                }
+                listaPerSerie.add(p);
+            }
+        }
     }
 }
