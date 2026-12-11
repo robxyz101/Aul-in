@@ -46,11 +46,11 @@ public class ArchivioFile implements ArchivioDati {
     private List<Aula> aule;
     private List<Edificio> edifici;
     private List<Prenotazione> prenotazioni;
-    private Impostazioni impostazioni = new Impostazioni();
+    private Impostazioni impostazioni;
 
-    private final NavigableMap<LocalDate, List<Prenotazione>> prenotazioniPerData = new TreeMap<>();
-    private final Map<String, List<Prenotazione>> prenotazioniPerSerie = new HashMap<>();
-    private final Map<String, Prenotazione> prenotazioniPerId = new HashMap<>();
+    private final NavigableMap<LocalDate, List<Prenotazione>> prenotazioniPerData;
+    private final Map<String, List<Prenotazione>> prenotazioniPerSerie;
+    private final Map<String, Prenotazione> prenotazioniPerId;
 
     private static final int VERSIONE_FORMATO = 1;
     private final ObjectMapper mapper = new ObjectMapper();
@@ -73,6 +73,17 @@ public class ArchivioFile implements ArchivioDati {
         assert percorsoImpostazioni != null : "precondizione violata: percorso Impostazioni null";
         this.percorsoFile = percorsoFile;
         this.percorsoImpostazioni = percorsoImpostazioni;
+        
+        this.docenti = new ArrayList<>();
+        this.aule = new ArrayList<>();
+        this.edifici = new ArrayList<>();
+        this.prenotazioni = new ArrayList<>();
+        this.impostazioni = new Impostazioni();
+        
+        this.prenotazioniPerData = new TreeMap<>();
+        this.prenotazioniPerSerie = new HashMap<>();
+        this.prenotazioniPerId = new HashMap<>();
+        
     }
 
 
