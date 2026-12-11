@@ -9,7 +9,6 @@ import it.unisa.diem.softeng.aulin.model.*;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -385,26 +384,20 @@ public class ArchivioFile implements ArchivioDati {
 
         Impostazioni impostazioniLette = new Impostazioni();
         if (impostazioniEsistono) {
-            if (!Files.isRegularFile(percorsoImpostazioni)) {
-                throw new ArchivioException("Il file delle impostazioni non è un file regolare: " + percorsoImpostazioni, null);
-            }
             try {
-                String contenuto = new String(Files.readAllBytes(percorsoImpostazioni), StandardCharsets.UTF_8);
-                JsonNode radiceImp = mapper.readTree(contenuto);
-                if (radiceImp == null || !radiceImp.isObject()) {
+                JsonNode radiceImp = mapper.readTree(Files.readAllBytes(percorsoImpostazioni));
+                if (!radiceImp.isObject()) {
                     throw new ArchivioException("Il file delle impostazioni non contiene un oggetto JSON valido.", null);
                 }
-                if (leggiIntero(radiceImp, "versione") != VERSIONE_FORMATO) {
-                    throw new ArchivioException("Versione del file impostazioni non supportata.", null);
-                }
-                JsonNode nodoNotifiche = radiceImp.get("notificheAttive");
-                if (nodoNotifiche == null || !nodoNotifiche.isBoolean()) {
+
+                JsonNode nodoNotifiche = radiceImp.path("notificheAttive");
+                if (!nodoNotifiche.isBoolean()) {
                     throw new ArchivioException("Campo booleano 'notificheAttive' mancante o non valido.", null);
                 }
                 ModalitaVisualizzazione modalita = ModalitaVisualizzazione.valueOf(
                         leggiTesto(radiceImp, "modalitaVisualizzazione"));
-                impostazioniLette = new Impostazioni(nodoNotifiche.asBoolean(), modalita);
-            } catch (IOException | SecurityException | IllegalArgumentException | ValidazioneException e) {
+                impostazioniLette = new Impostazioni(nodoNotifiche.booleanValue(), modalita);
+            } catch (IOException | IllegalArgumentException | ValidazioneException e) {
                 throw new ArchivioException("Errore nella lettura del file delle impostazioni: " + e.getMessage(), e);
             }
         }
@@ -464,7 +457,7 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public void importaDaFile(Path percorso) throws ArchivioException {
-    assert percorso != null : "precondizione violata: percorso importazione null";
+        assert percorso != null : "precondizione violata: percorso importazione null";
 
         ArchivioFile temp = leggiArchivioDa(percorso);
 
@@ -511,36 +504,28 @@ public class ArchivioFile implements ArchivioDati {
         assert destinazione != null : "precondizione violata: destinazione null";
         assert contenuto != null : "precondizione violata: contenuto null";
 
-        Path temp = null;
+        //creazione del file temporaneo nella stessa cartella dell'originale
+        Path temp = destinazione.resolveSibling(destinazione.getFileName() + ".tmp");
         try {
             Path cartella = destinazione.toAbsolutePath().getParent();
-            if (cartella != null && !Files.exists(cartella)) {
+            
+            //se (come al primo avvio) la cartella non è stata ancora creata, la crea 
+            if (!Files.exists(cartella)) {
                 Files.createDirectories(cartella);
                 applicaPermessi(cartella, true);
             }
 
-            String prefisso = destinazione.getFileName().toString() + ".";
-            temp = (cartella != null)
-                    ? Files.createTempFile(cartella, prefisso, ".tmp")
-                    : Files.createTempFile(prefisso, ".tmp");
-
-            applicaPermessi(temp, false);
+            //scrittura sul file temporaneo
             Files.write(temp, contenuto.getBytes(StandardCharsets.UTF_8));
+            applicaPermessi(temp, false);
 
-            try {
-                Files.move(temp, destinazione,
-                        StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException ex) {
-                Files.move(temp, destinazione, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } catch (IOException | SecurityException e) {
-            if (temp != null) {
-                try {
-                    Files.deleteIfExists(temp);
-                } catch (IOException ignored) {
-                }
-            }
+            /*sostituzione completa del file.
+              ATOMIC_MOVE comunica al sistema operativo di farlo con un'unica operazione indivisibile
+              REPLACE_EXISTING chiarisce che il file esistente va sostituito
+            */
+            Files.move(temp, destinazione, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            //il file di destinazione non è stato alterato; se permane un file ".tmp" verrà sovrascritto al prossimo salvataggio
             throw new ArchivioException("Impossibile scrivere il file " + destinazione + ".", e);
         }
     }
@@ -638,40 +623,29 @@ public class ArchivioFile implements ArchivioDati {
     /**
      * @brief Legge e valida un file JSON di archivio in un'istanza temporanea isolata.
      */
-    private ArchivioFile leggiArchivioDa(Path file) throws ArchivioException {
-        if (!Files.isRegularFile(file)) {
-            throw new ArchivioException("Il file dell'archivio non esiste o non è un file regolare: " + file, null);
-        }
-
+     private ArchivioFile leggiArchivioDa(Path file) throws ArchivioException {
+         
         JsonNode radice;
+        
         try {
-            String contenuto = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
-            radice = mapper.readTree(contenuto);
-        } catch (IOException | SecurityException e) {
+            radice = mapper.readTree(Files.readAllBytes(file));
+        } catch (IOException e) {
             throw new ArchivioException("Impossibile leggere il file dell'archivio " + file + ".", e);
         }
 
-        if (radice == null || !radice.isObject()) {
+        if (!radice.isObject()) {
             throw new ArchivioException("Il file dell'archivio non contiene un oggetto JSON valido.", null);
         }
-        if (leggiIntero(radice, "versione") != VERSIONE_FORMATO) {
-            throw new ArchivioException("Versione del file di archivio non supportata.", null);
-        }
-
-        JsonNode nodoEdifici = radice.get("edifici");
-        JsonNode nodoDocenti = radice.get("docenti");
-        JsonNode nodoAule = radice.get("aule");
-        JsonNode nodoPrenotazioni = radice.get("prenotazioni");
-        if (nodoEdifici == null || !nodoEdifici.isArray()
-                || nodoDocenti == null || !nodoDocenti.isArray()
-                || nodoAule == null || !nodoAule.isArray()
-                || nodoPrenotazioni == null || !nodoPrenotazioni.isArray()) {
-            throw new ArchivioException("Struttura del file di archivio incompleta o non valida.", null);
+  
+        for (String sezione : new String[] {"edifici", "aule", "docenti", "prenotazioni"}) {
+            if (!radice.path(sezione).isArray()) {
+                throw new ArchivioException("Struttura del file di archivio incompleta o non valida.", null);
+            }
         }
 
         ArchivioFile temp = new ArchivioFile(file, percorsoImpostazioni);
 
-        for (JsonNode n : nodoEdifici) {
+        for (JsonNode n : radice.get("edifici")) {
             try {
                 Edificio edificio = new Edificio(leggiTesto(n, "nome"));
                 if (temp.edifici.contains(edificio)) {
@@ -683,7 +657,7 @@ public class ArchivioFile implements ArchivioDati {
             }
         }
 
-        for (JsonNode n : nodoDocenti) {
+        for (JsonNode n : radice.get("docenti")) {
             try {
                 Docente docente = new Docente(
                         leggiTesto(n, "email"),
@@ -701,7 +675,7 @@ public class ArchivioFile implements ArchivioDati {
         temp.ricostruisciRiferimenti(radice);
         return temp;
     }
-
+     
     /**
      * @brief Ricostruisce i riferimenti tra le entità a partire dalle chiavi lette dal file.
      *
@@ -723,15 +697,18 @@ public class ArchivioFile implements ArchivioDati {
             String nome = leggiTesto(n, "nome");
             String nomeEdificio = leggiTesto(n, "edificio");
             String piano = leggiTesto(n, "piano");
-            int capienza = leggiIntero(n, "capienza");
+            
+            JsonNode nodoCapienza = n.path("capienza");
+            if (!nodoCapienza.isInt()) {
+                throw new ArchivioException("Campo intero 'capienza' mancante o non valido.", null);
+            }
+            int capienza = nodoCapienza.intValue();
 
             try {
                 Edificio chiaveEdificio = new Edificio(nomeEdificio);
                 Edificio edificio = edifici.stream()
-                        .filter(e -> e.equals(chiaveEdificio))
-                        .findFirst()
-                        .orElseThrow(() -> new ArchivioException(
-                                "Riferimento a edificio inesistente: " + nomeEdificio, null));
+                        .filter(e -> e.equals(chiaveEdificio)).findFirst().orElseThrow(
+                                    () -> new ArchivioException("Riferimento a edificio inesistente: " + nomeEdificio, null));
 
                 Aula aula = new Aula(codice, nome, edificio, piano, capienza);
                 if (nuoveAule.contains(aula)) {
@@ -815,13 +792,6 @@ public class ArchivioFile implements ArchivioDati {
             throw new ArchivioException("Campo testuale '" + campo + "' mancante o non valido.", null);
         }
         return nodo.get(campo).asText();
-    }
-
-    private int leggiIntero(JsonNode nodo, String campo) throws ArchivioException {
-        if (nodo == null || !nodo.isObject() || nodo.get(campo) == null || !nodo.get(campo).isInt()) {
-            throw new ArchivioException("Campo intero '" + campo + "' mancante o non valido.", null);
-        }
-        return nodo.get(campo).asInt();
     }
 
     /**
