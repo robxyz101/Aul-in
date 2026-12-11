@@ -100,11 +100,12 @@ public interface ArchivioDati {
     void setPrenotazioni(List<Prenotazione> prenotazioni);
 
     /**
-     * @brief Recupera una prenotazione tramite il suo identificativo univoco.
+     * @brief Recupera una prenotazione tramite il suo identificativo univoco usando l'indice per id.
      *
      * @param[in] id Identificativo UUID della prenotazione.
      *
-     * @return Optional contenente la prenotazione se presente, vuoto altrimenti.
+    * @return Optional contenente la prenotazione se presente (vuoto se non esiste in archivio
+     *         o se le precondizioni non sono rispettate).
      *
      * @pre id != null
      *
@@ -113,11 +114,12 @@ public interface ArchivioDati {
     Optional<Prenotazione> getPrenotazionePerId(String id);
 
     /**
-     * @brief Restituisce tutte le prenotazioni (singole e occorrenze di serie) in una specifica data.
+     * @brief Restituisce tutte le prenotazioni in una specifica data usando l'indice per data.
      *
      * @param[in] data Giorno di interesse.
-     *
-     * @return Lista non modificabile delle prenotazioni presenti in quella data (vuota se nessuna).
+     * 
+     * @return Lista non modificabile delle prenotazioni presenti in quella data (vuota se nessuna
+     *         o se le precondizioni non sono rispettate).
      *
      * @pre data != null
      *
@@ -128,10 +130,13 @@ public interface ArchivioDati {
     /**
      * @brief Restituisce tutte le prenotazioni comprese in un intervallo di date (estremi inclusi).
      *
+     * Sfrutta l'ordinamento di @c prenotazioniPerData per raccogliere le prenotazioni del periodo richiesto.
+     *
      * @param[in] da Data di inizio dell'intervallo (inclusa).
      * @param[in] a Data di fine dell'intervallo (inclusa).
      *
-     * @return Lista non modificabile delle prenotazioni nel periodo, ordinate almeno per data crescente.
+     * @return Lista non modificabile delle prenotazioni nel periodo, ordinate almeno per data crescente
+     *         (vuota se non ci sono prenotazioni nell'intervallo o se le precondizioni non sono rispettate).
      *
      * @pre da != null && a != null && !a.isBefore(da)
      *
@@ -140,11 +145,12 @@ public interface ArchivioDati {
     List<Prenotazione> getPrenotazioniPerPeriodo(LocalDate da, LocalDate a);
 
     /**
-     * @brief Restituisce tutte le occorrenze appartenenti a una specifica serie ricorrente.
+     * @brief Restituisce tutte le occorrenze appartenenti a una specifica serie ricorrente usando l'indice per serie.
      *
      * @param[in] idSerie Identificativo univoco della serie ricorrente.
      *
-     * @return Lista non modificabile delle occorrenze della serie (vuota se la serie non esiste).
+     * @return Lista non modificabile delle occorrenze della serie (vuota se la serie non esiste
+     * o se le precondizioni non sono rispettate).
      *
      * @pre idSerie != null && !idSerie.trim().isEmpty()
      *
@@ -155,7 +161,7 @@ public interface ArchivioDati {
     /**
      * @brief Restituisce le impostazioni applicative correnti.
      *
-     * @return Oggetto Impostazioni corrente (mai null).
+     * @return Oggetto Impostazioni corrente, che come da invariante non può essere mai null.
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */

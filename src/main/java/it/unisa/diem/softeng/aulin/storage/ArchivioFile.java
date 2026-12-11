@@ -183,15 +183,19 @@ public class ArchivioFile implements ArchivioDati {
      *
      * @param[in] id Identificativo UUID della prenotazione.
      *
-     * @return Optional contenente la prenotazione corrispondente, oppure vuoto se
-     * l'identificativo è null o non è presente in archivio.
+    * @return Optional contenente la prenotazione se presente (vuoto se non esiste in archivio
+     *         o se le precondizioni non sono rispettate).
+     *
+     * @pre id != null
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     @Override
     public Optional<Prenotazione> getPrenotazionePerId(String id) {
+        //defensive programming
         if (id == null) 
             return Optional.empty();
+
         Prenotazione p = prenotazioniPerId.get(id);
         return (p == null) ? Optional.empty() : Optional.of(p);
     }
@@ -201,28 +205,33 @@ public class ArchivioFile implements ArchivioDati {
      *
      * @param[in] data Giorno di interesse.
      * 
-     * @return Lista non modificabile delle prenotazioni presenti in quella data,
-     * oppure vuota se la data è null o non ci sono prenotazioni in quel giorno.
+     * @return Lista non modificabile delle prenotazioni presenti in quella data (vuota se nessuna
+     *         o se le precondizioni non sono rispettate).
+     *
+     * @pre data != null
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     @Override
     public List<Prenotazione> getPrenotazioniPerData(LocalDate data) {
+        //defensive programming
         if (data == null)
             return Collections.emptyList();
-        List<Prenotazione> lista = prenotazioniPerData.get(data);
-        return (lista == null) ? Collections.emptyList() : Collections.unmodifiableList(lista);
+
+        List<Prenotazione> listaRisultati = prenotazioniPerData.get(data);
+        return (listaRisultati == null) ? Collections.emptyList() : Collections.unmodifiableList(listaRisultati);
     }
 
     /**
      * @brief Restituisce tutte le prenotazioni comprese in un intervallo di date (estremi inclusi).
      *
-     * Sfrutta l'ordinamento di @c prenotazioniPerData per estrarre la sotto-mappa del periodo richiesto.
+     * Sfrutta l'ordinamento di @c prenotazioniPerData per raccogliere le prenotazioni del periodo richiesto.
      *
      * @param[in] da Data di inizio dell'intervallo (inclusa).
      * @param[in] a Data di fine dell'intervallo (inclusa).
      *
-     * @return Lista non modificabile delle prenotazioni nel periodo, ordinate almeno per data crescente.
+     * @return Lista non modificabile delle prenotazioni nel periodo, ordinate almeno per data crescente
+     *         (vuota se non ci sono prenotazioni nell'intervallo o se le precondizioni non sono rispettate).
      *
      * @pre da != null && a != null && !a.isBefore(da)
      *
@@ -230,7 +239,18 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public List<Prenotazione> getPrenotazioniPerPeriodo(LocalDate da, LocalDate a) {
-        return null;
+        //defensive programming
+        if (da == null || a == null || a.isBefore(da)) {
+            return Collections.emptyList();
+        }
+
+        List<Prenotazione> listaRisultati = new ArrayList<>();
+        for (LocalDate data : prenotazioniPerData.keySet()) {
+            if (!data.isBefore(da) && !data.isAfter(a)) {
+                listaRisultati.addAll(prenotazioniPerData.get(data));
+            }
+        }
+        return Collections.unmodifiableList(listaRisultati);
     }
 
     /**
@@ -238,7 +258,8 @@ public class ArchivioFile implements ArchivioDati {
      *
      * @param[in] idSerie Identificativo univoco della serie ricorrente.
      *
-     * @return Lista non modificabile delle occorrenze della serie (vuota se la serie non esiste).
+     * @return Lista non modificabile delle occorrenze della serie (vuota se la serie non esiste
+     * o se le precondizioni non sono rispettate).
      *
      * @pre idSerie != null && !idSerie.trim().isEmpty()
      *
@@ -246,19 +267,25 @@ public class ArchivioFile implements ArchivioDati {
      */
     @Override
     public List<Prenotazione> getPrenotazioniPerSerie(String idSerie) {
-        return null;
+        //defensive programming
+        if (idSerie == null || idSerie.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Prenotazione> listaPrenotazioni = prenotazioniPerSerie.get(idSerie);
+        return (listaPrenotazioni == null) ? Collections.emptyList() : Collections.unmodifiableList(listaPrenotazioni);
     }
 
     /**
      * @brief Restituisce le impostazioni applicative correnti.
      *
-     * @return Oggetto Impostazioni corrente (mai null).
+     * @return Oggetto Impostazioni corrente, che come da invariante non può essere mai null.
      *
      * @post Lo stato interno dell'archivio non viene modificato.
      */
     @Override
     public Impostazioni getImpostazioni() {
-        return null;
+        return impostazioni;
     }
 
     /**
