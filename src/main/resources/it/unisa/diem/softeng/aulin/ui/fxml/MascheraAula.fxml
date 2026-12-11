@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox minWidth="420" spacing="12.0" styleClass="maschera" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1">
+    <padding><Insets bottom="18" left="18" right="18" top="18" /></padding>
+    <GridPane hgap="10" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="100" />
+            <ColumnConstraints minWidth="260" />
+        </columnConstraints>
+        <Label text="Codice" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+        <TextField fx:id="campoCodice" promptText="2-15 caratteri: lettere, cifre, trattino" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+        <Label text="Nome" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+        <TextField fx:id="campoNome" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+        <Label text="Edificio" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+        <ComboBox fx:id="campoEdificio" maxWidth="Infinity" promptText="Seleziona l'edificio" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+        <Label text="Piano" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+        <TextField fx:id="campoPiano" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+        <Label text="Capienza" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+        <TextField fx:id="campoCapienza" promptText="numero di posti" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+      <rowConstraints>
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+         <RowConstraints />
+      </rowConstraints>
+    </GridPane>
+    <Label fx:id="messaggioErrore" maxWidth="380" styleClass="messaggio-errore" wrapText="true" />
+    <HBox spacing="10">
+        <Button fx:id="pulsanteSalva" defaultButton="true" mnemonicParsing="true" styleClass="pulsante-primario" text="_Salva" />
+        <Button fx:id="pulsanteAnnulla" cancelButton="true" text="Annulla" />
+    </HBox>
+</VBox>

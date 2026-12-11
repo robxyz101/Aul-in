@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+
+<VBox spacing="12" styleClass="maschera" minWidth="380"
+      xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1">
+    <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Nome" minWidth="60"/>
+        <TextField fx:id="campoNome" promptText="Ad esempio: Edificio F4" HBox.hgrow="ALWAYS"/>
+    </HBox>
+    <Label fx:id="messaggioErrore" styleClass="messaggio-errore" wrapText="true" maxWidth="340"/>
+    <HBox spacing="10">
+        <Button fx:id="pulsanteSalva" text="_Salva" mnemonicParsing="true" defaultButton="true"
+                styleClass="pulsante-primario"/>
+        <Button fx:id="pulsanteAnnulla" text="Annulla" cancelButton="true"/>
+    </HBox>
+</VBox>
