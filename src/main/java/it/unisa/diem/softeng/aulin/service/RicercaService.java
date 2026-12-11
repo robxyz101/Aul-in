@@ -68,7 +68,7 @@ public class RicercaService {
      * @post Nessun dato dell'archivio viene modificato.
      */
     public List<Docente> cercaDocenti(String query) {
-        String q = (query == null ? " " : Formati.formattaStringa(query)).toLowerCase(Locale.ROOT);
+        String q = (query == null ? "" : Formati.formattaStringa(query)).toLowerCase(Locale.ROOT);
         List<Docente> risultato = new ArrayList<>();
         for (Docente d : archivio.getDocenti()) {
             if (q.isEmpty() || d.getCognome().toLowerCase(Locale.ROOT).contains(q) || d.getMail().contains(q)) {
@@ -99,7 +99,7 @@ public class RicercaService {
      * @throws ValidazioneException Se capienzaMinima è valorizzata con un valore <= 0.
      */
     public List<Aula> cercaAule(String query, Integer capienzaMinima) {
-        String q = (query == null ? " " : Formati.formattaStringa(query).toLowerCase(Locale.ROOT));
+        String q = (query == null ? "" : Formati.formattaStringa(query).toLowerCase(Locale.ROOT));
         List<Aula> risultato = new ArrayList<>();
         for(Aula a : archivio.getAule()){
             boolean ok = (q.isEmpty() || a.getNome().toLowerCase(Locale.ROOT).contains(q)
@@ -144,7 +144,7 @@ public class RicercaService {
                 occupate.add(p.getAula());
             }
         }
-        String ed = (edificio == null ? " " : Formati.formattaStringa(edificio));
+        String ed = (edificio == null ? "" : Formati.formattaStringa(edificio));
         List<Aula> libere = new ArrayList<>();
         for(Aula a : archivio.getAule()){
             boolean ok =!occupate.contains(a)
@@ -285,8 +285,8 @@ public class RicercaService {
      */
     public List<Prenotazione> getPrenotazioniPerPeriodo(LocalDate daData, LocalDate aData,
                                                         String codiceAula, String edificio) {
-        String aula = (codiceAula == null ? " " : Formati.formattaStringa(codiceAula));
-        String ed = (edificio == null ? " " : Formati.formattaStringa(edificio));
+        String aula = (codiceAula == null ? "" : Formati.formattaStringa(codiceAula));
+        String ed = (edificio == null ? "" : Formati.formattaStringa(edificio));
         List<Prenotazione> risultato = new ArrayList<>();
         for(Prenotazione p : archivio.getPrenotazioniPerPeriodo(daData, aData)){
             boolean ok = (aula.isEmpty() || p.getAula().getCodice().equalsIgnoreCase(aula))
