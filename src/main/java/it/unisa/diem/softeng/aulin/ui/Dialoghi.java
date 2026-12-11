@@ -1,9 +1,19 @@
 package it.unisa.diem.softeng.aulin.ui;
 
-import java.util.Optional;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar.ButtonData;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.Region;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * @brief Gestore centralizzato delle finestre di dialogo e delle maschere modali.
@@ -17,8 +27,14 @@ import javafx.stage.Window;
  * @see GestoreTema
  */
 public class Dialoghi {
+    
     private final GestoreTema gestoreTema;
     private final Window proprietario;
+    /** @brief Lunghezza oltre la quale un messaggio di errore è mostrato in un'area scorrevole. */
+    private static final int LUNGHEZZA_MESSAGGIO_BREVE = 300;
+    /** @brief Numero di righe oltre il quale un messaggio di errore è mostrato in un'area scorrevole. */
+    private static final int RIGHE_MESSAGGIO_BREVE = 8;
+    
 
     /**
      * @brief Costruisce il gestore dei dialoghi associato al tema e alla finestra proprietaria.
@@ -47,7 +63,10 @@ public class Dialoghi {
      * @post Il dialogo è stato mostrato con il tema corrente applicato.
      */
     public boolean conferma(String messaggio) {
-        return false;
+        ButtonType conferma = new ButtonType ("Conferma", ButtonData.OK_DONE);
+        ButtonType annulla = new ButtonType ("Annulla", ButtonData.CANCEL_CLOSE);
+        Alert alert = crea(Alert.AlertType.CONFIRMATION, "Conferma", messaggio, conferma, annulla );
+        return alert.showAndWait().filter( b -> b == conferma).isPresent();
     }
 
     /**
@@ -61,7 +80,8 @@ public class Dialoghi {
      * @post Il dialogo informativo è stato mostrato con il tema corrente applicato.
      */
     public void informa(String titolo, String messaggio) {
-        
+        crea(Alert.AlertType.INFORMATION, titolo, messaggio, new ButtonType ("Ok", ButtonData.OK_DONE))
+                .showAndWait();
     }
 
     /**
@@ -77,7 +97,20 @@ public class Dialoghi {
      * @post Il dialogo di errore è stato mostrato con il tema corrente applicato.
      */
     public void errore(String messaggio) {
-        
+        Alert alert = crea(Alert.AlertType.ERROR, "Operazione non riuscita", messaggio,
+                new ButtonType("Chiudi", ButtonData.CANCEL_CLOSE));
+        if (messaggio != null && (messaggio.length() > LUNGHEZZA_MESSAGGIO_BREVE
+                || messaggio.split("\n").length > RIGHE_MESSAGGIO_BREVE)) {
+            TextArea area = new TextArea(messaggio);
+            area.setEditable(false);
+            area.setWrapText(true);
+            area.setPrefColumnCount(52);
+            area.setPrefRowCount(12);
+            area.getStyleClass().add("testo-dialogo");
+            alert.getDialogPane().setContent(area);
+        }
+        alert.getDialogPane().getStyleClass().add("dialogo-errore");
+        alert.showAndWait();
     }
 
     /**
@@ -92,7 +125,11 @@ public class Dialoghi {
      * @post Il dialogo è stato mostrato con il tema corrente applicato.
      */
     public boolean proponiReinvio(String messaggio) {
-        return false;
+        ButtonType reinvia = new ButtonType("Reinvia", ButtonData.OK_DONE);
+        ButtonType chiudi = new ButtonType("Chiudi", ButtonData.CANCEL_CLOSE);
+        Alert alert = crea(Alert.AlertType.WARNING, "Notifica non recapitata", messaggio, reinvia, chiudi);
+        return alert.showAndWait().filter(b -> b == reinvia).isPresent();
+       
     }
 
     /**
@@ -111,7 +148,21 @@ public class Dialoghi {
      * @post Il dialogo di scelta è stato mostrato con il tema corrente applicato.
      */
     public Optional<Integer> scegli(String messaggio, String... opzioni) {
-        return Optional.empty();
+        List<ButtonType> pulsanti = new ArrayList<>();
+        for (String opzione : opzioni) {
+            pulsanti.add(new ButtonType(opzione, ButtonData.OTHER));
+        }
+        ButtonType annulla = new ButtonType("Annulla", ButtonData.CANCEL_CLOSE);
+        pulsanti.add(annulla);
+        Alert alert = crea(Alert.AlertType.CONFIRMATION, "Scelta richiesta", messaggio,
+                pulsanti.toArray(new ButtonType[0]));
+        Optional<ButtonType> scelta = alert.showAndWait();
+        if (!scelta.isPresent() || scelta.get() == annulla) {
+            return Optional.empty();
+        }
+        int indice = pulsanti.indexOf(scelta.get());
+        return indice >= 0 && indice < opzioni.length ? Optional.of(indice) : Optional.<Integer>empty();
+    
     }
 
     /**
@@ -131,6 +182,50 @@ public class Dialoghi {
      * @post Lo @c Stage restituito ha proprietario, modalità modale e fogli di stile correnti applicati.
      */
     public Stage apriMaschera(Parent contenuto, String titolo) {
-        return null;
+        Stage finestra = new Stage();
+        finestra.initOwner(proprietario);
+        finestra.initModality(Modality.WINDOW_MODAL);
+        finestra.setTitle(titolo);
+        if (proprietario instanceof Stage) {
+            finestra.getIcons().setAll(((Stage) proprietario).getIcons());
+        }
+        Scene scena = new Scene(contenuto);
+        gestoreTema.applicaA(scena);
+        finestra.setScene(scena);
+        finestra.setResizable(false);
+        finestra.sizeToScene();
+        return finestra;
     }
+    
+    /**
+     * @brief Crea una finestra di messaggio con la modalità di visualizzazione corrente
+     * e l'icona della finestra principale.
+     *
+     * @param tipo      tipo della finestra
+     * @param titolo    titolo e intestazione della finestra
+     * @param messaggio testo del messaggio
+     * @param pulsanti  pulsanti della finestra
+     * @return la finestra creata, non ancora mostrata
+     */
+    private Alert crea(Alert.AlertType tipo, String titolo, String messaggio, ButtonType... pulsanti) {
+        Alert alert = new Alert(tipo, "", pulsanti);
+        alert.initOwner(proprietario);
+        if (proprietario instanceof Stage) {
+            ((Stage) alert.getDialogPane().getScene().getWindow()).getIcons()
+                    .setAll(((Stage) proprietario).getIcons());
+        }
+        alert.setTitle("Aul-In – " + titolo);
+        alert.setHeaderText(titolo);
+        Label testo = new Label(messaggio);
+        testo.setWrapText(true);
+        testo.setMaxWidth(560);
+        testo.getStyleClass().add("testo-dialogo");
+        alert.getDialogPane().setContent(testo);
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+        alert.setResizable(false);
+        gestoreTema.applicaA(alert.getDialogPane());
+        return alert;
+    }
+    
+    
 }
