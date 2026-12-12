@@ -15,8 +15,6 @@ package it.unisa.diem.softeng.aulin.model;
  */
 public class ValidazioneException extends RuntimeException {
 
-    private static final long serialVersionUID = 1L;
-    
     private final String campo;
 
     /**
