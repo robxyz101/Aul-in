@@ -1,40 +1,40 @@
 /*
- * Aul-In - modalità HIGH_CONTRAST (IU5.1, IU5.2, NF12).
+ * Aul-In - modalità HIGH_CONTRAST .
  * Tutte le coppie testo/sfondo hanno un rapporto di contrasto di almeno 4,5:1
- * (bianco o giallo su nero, nero su giallo).
+ * (bianco o giallo su grigio scuro, nero su giallo).
  */
 
 .root,
 .dialog-pane {
-    -aulin-sfondo: #000000;
-    -aulin-superficie: #0d0d0d;
-    -aulin-menu: #000000;
+    -aulin-sfondo: #1e1e1e;
+    -aulin-superficie: #262626;
+    -aulin-menu: #181818;
     -aulin-accento: #ffd600;
     -aulin-accento-testo: #000000;
     -aulin-testo: #ffffff;
     -aulin-testo-secondario: #f0f0f0;
-    -aulin-bordo: #ffffff;
-    -aulin-selezione: #333333;
+    -aulin-bordo: #aaaaaa;
+    -aulin-selezione: #404040;
     -aulin-libera-sfondo: #003d1a;
     -aulin-libera-testo: #b9ffcf;
     -aulin-occupata-sfondo: #5c0000;
     -aulin-occupata-testo: #ffd6d6;
     -aulin-errore: #ff8a80;
-    -aulin-errore-sfondo: #000000;
+    -aulin-errore-sfondo: #1e1e1e;
     -aulin-successo: #7cff8a;
     -aulin-banner-sfondo: #001a33;
     -aulin-banner-bordo: #66c2ff;
     -aulin-banner-testo: #ffffff;
 
-    -fx-base: #000000;
-    -fx-background: #000000;
-    -fx-control-inner-background: #000000;
-    -fx-control-inner-background-alt: #141414;
+    -fx-base: #1e1e1e;
+    -fx-background: #1e1e1e;
+    -fx-control-inner-background: #1e1e1e;
+    -fx-control-inner-background-alt: #2b2b2b;
     -fx-accent: #ffd600;
     -fx-focus-color: #ffd600;
     -fx-faint-focus-color: transparent;
-    -fx-text-box-border: #ffffff;
-    -fx-mark-color: #ffffff;
+    -fx-text-box-border: #aaaaaa;
+    -fx-mark-color: #aaaaaa;
 }
 
 .button,
@@ -43,7 +43,7 @@
 .text-field,
 .check-box > .box,
 .radio-button > .radio {
-    -fx-border-color: #ffffff;
+    -fx-border-color: #aaaaaa;
     -fx-border-radius: 3;
 }
 

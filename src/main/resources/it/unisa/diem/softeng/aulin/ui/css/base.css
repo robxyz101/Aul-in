@@ -7,7 +7,7 @@
 .root,
 .dialog-pane {
     -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-    -fx-font-size: 13px;
+    -fx-font-size: 16px;
 }
 
 /* ------------------------------------------------------------ finestra principale */
@@ -26,7 +26,7 @@
 }
 
 .logo {
-    -fx-font-size: 20px;
+    -fx-font-size: 23px;
     -fx-font-weight: bold;
     -fx-text-fill: -aulin-testo;
     -fx-padding: 0 0 12 10;
@@ -75,7 +75,7 @@
 }
 
 .titolo-sezione {
-    -fx-font-size: 20px;
+    -fx-font-size: 23px;
     -fx-font-weight: bold;
     -fx-text-fill: -aulin-testo;
 }
@@ -122,7 +122,7 @@
 .titolo-riquadro,
 .titolo-pannello {
     -fx-font-weight: bold;
-    -fx-font-size: 14px;
+    -fx-font-size: 17px;
     -fx-text-fill: -aulin-testo;
 }
 
@@ -228,7 +228,7 @@
     -fx-padding: 6 8 6 8;
     -fx-background-radius: 4;
     -fx-alignment: center;
-    -fx-font-size: 12px;
+    -fx-font-size: 15px;
 }
 
 .stato-libera {
@@ -245,7 +245,7 @@
 .voce-prenotazione {
     -fx-padding: 3 6 3 6;
     -fx-background-radius: 4;
-    -fx-font-size: 11px;
+    -fx-font-size: 14px;
     -fx-cursor: hand;
 }
 
@@ -286,7 +286,7 @@
 .dialog-pane > .header-panel .label {
     -fx-text-fill: -aulin-accento-testo;
     -fx-font-weight: bold;
-    -fx-font-size: 14px;
+    -fx-font-size: 17px;
 }
 
 .testo-dialogo {
