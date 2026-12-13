@@ -42,7 +42,7 @@ Progetto del corso di **Ingegneria del Software** – Università degli Studi di
 ## Documentazione
 
 
-- [Specifica dei requisiti (SRS)](docs/requisiti/Aul-In_SRS_v1.0.pdf)
+- [Specifica dei requisiti (SRS)](docs/requisiti/Aul-In_SRS_v1.2.pdf)
 - [Documento di progettazione (SDD)](docs/progettazione/Aul-In_SDD_v1.0.pdf)
 - Documentazione del codice: generabile con Doxygen (vedi [Comandi principali](#comandi-principali))
 
@@ -217,7 +217,7 @@ cp smtp.properties.esempio ~/.aulin/smtp.properties
 | `mail.smtp.auth`              | Autenticazione richiesta (`true`).                                  |
 | `mail.smtp.starttls.enable`   | Connessione cifrata con STARTTLS (`true`).                          |
 | `mail.smtp.ssl.protocols`     | Protocollo di cifratura (`TLSv1.2`).                                |
-| `mail.smtp.user`              | Indirizzo mail dell'account usato per l'invio.                           |
+| `mail.smtp.user`              | Indirizzo mail dell'account usato per l'invio.                      |
 | `aulin.smtp.password`         | Password per le app dell'account.                                   |
 | `aulin.mittente`              | Nome e indirizzo mostrati come mittente delle notifiche.            |
 
@@ -234,4 +234,4 @@ cp smtp.properties.esempio ~/.aulin/smtp.properties
 | Specifica dei requisiti           | Completata    |
 | Design                            | Completata    |
 | Design di dettaglio               | Completata    |
-| Implementazione e unit testing    | In corso      |
+| Implementazione e unit testing    | Completata    |
