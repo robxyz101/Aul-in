@@ -139,6 +139,7 @@ public class AulinApp extends Application {
         stage.setMinWidth(980);
         stage.setMinHeight(620);
         stage.setScene(scena);
+        stage.setMaximized(true);
         stage.show();
     }
 
