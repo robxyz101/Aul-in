@@ -34,9 +34,9 @@
 
             <Label text="Ora di inizio" GridPane.columnIndex="0" GridPane.rowIndex="2" />
             <HBox alignment="CENTER_LEFT" spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                <ComboBox fx:id="campoInizio" prefWidth="95" promptText="hh:mm" />
+                <ComboBox fx:id="campoInizio" prefWidth="100" promptText="hh:mm" />
                 <Label text="Ora di fine" />
-                <ComboBox fx:id="campoFine" prefWidth="95" promptText="hh:mm" />
+                <ComboBox fx:id="campoFine" prefWidth="100" promptText="hh:mm" />
             </HBox>
 
             <Label text="Aula" GridPane.columnIndex="0" GridPane.rowIndex="3" />
