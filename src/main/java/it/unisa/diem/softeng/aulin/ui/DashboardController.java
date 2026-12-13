@@ -465,7 +465,7 @@ public class DashboardController {
             
             for (int i = 0; i < Math.min(VOCI_PER_GIORNO, delGiorno.size()); i++) {
                 Prenotazione p = delGiorno.get(i);
-                cella.getChildren().add(etichettaPrenotazione(p.getAula().getCodice() + " "
+                cella.getChildren().add(etichettaPrenotazione(p.getAula().getNome() + " "
                         + p.getOrarioInizio().format(FORMATO_ORA) + " " + p.getDenominazione(), p));
             }
             if (delGiorno.size() > VOCI_PER_GIORNO) {
