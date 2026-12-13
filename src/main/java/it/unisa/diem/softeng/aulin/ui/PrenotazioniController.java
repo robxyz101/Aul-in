@@ -213,8 +213,22 @@ public class PrenotazioniController {
 
         List<Aula> aule = ricercaService.cercaAule(null, null);
         List<Docente> docenti = ricercaService.cercaDocenti("");
+        
         filtroAula.setItems(FXCollections.observableArrayList(aule));
-        filtroAula.setButtonCell(PrenotazioniController.<Aula>cellaFiltro("Tutte"));
+        
+        // accanto al nome dell'aula si mostra l'edificio tra parentesi
+        filtroAula.setConverter(new StringConverter<Aula>() {
+            @Override
+            public String toString(Aula a) {
+                return a == null ? "" : a.getNome() + " (" + a.getEdificio().getNome() + ")";
+            }
+
+            @Override
+            public Aula fromString(String s) {
+                return filtroAula.getValue();
+            }
+        });
+        
         filtroDocente.setItems(FXCollections.observableArrayList(docenti));
         filtroDocente.setButtonCell(PrenotazioniController.<Docente>cellaFiltro("Tutti"));
 

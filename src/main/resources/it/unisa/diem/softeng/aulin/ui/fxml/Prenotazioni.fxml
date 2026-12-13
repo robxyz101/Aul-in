@@ -16,7 +16,7 @@
     <FlowPane alignment="CENTER_LEFT" hgap="10" styleClass="barra-filtri" vgap="8">
         <HBox alignment="CENTER_LEFT" spacing="6">
             <Label text="Aula" />
-            <ComboBox fx:id="filtroAula" prefWidth="120" promptText="Tutte" />
+            <ComboBox fx:id="filtroAula" prefWidth="140" promptText="Tutte" />
         </HBox>
         <HBox alignment="CENTER_LEFT" spacing="6">
             <Label text="Docente" />
