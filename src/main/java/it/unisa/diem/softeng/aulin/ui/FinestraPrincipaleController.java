@@ -14,6 +14,7 @@ import javafx.util.Callback;
 
 import java.io.IOException;
 import java.util.Arrays;
+import javafx.scene.control.TableView;
 
 /**
  * @brief Controller della finestra principale e della navigazione tra le sezioni.
@@ -164,6 +165,17 @@ public class FinestraPrincipaleController {
         try {
             Parent vista = loader.load();
             contenuto.getChildren().setAll(vista);
+            
+            // dopo ogni inserimento, modifica o cancellazione la sezione ricarica la tabella:
+            // a ogni ricarica si aggiorna anche il banner
+            Node tabella = vista.lookup(".table-view");
+            if (tabella instanceof TableView) {
+                ((TableView<?>) tabella).itemsProperty().addListener((o, prima, dopo) -> {
+                    if (bannerController != null) {
+                        bannerController.aggiornaStato();
+                    }
+                });
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Impossibile caricare la vista " + fxml, e);
         }
